@@ -1,0 +1,19 @@
+{
+  "name": "study-companion",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "infra": "docker compose up -d postgres rustfs",
+    "api": "uv run --package api uvicorn api.main:app --reload --port 8000",
+    "web": "pnpm --filter web dev",
+    "dev": "concurrently -n api,web -c auto \"pnpm api\" \"pnpm web\"",
+    "migrate": "uv run --package api alembic -c apps/api/alembic.ini upgrade head",
+    "types": "pnpm --filter web exec openapi-typescript http://localhost:8000/openapi.json -o lib/api-types.ts",
+    "test": "uv run pytest apps/api/tests",
+    "seed": "uv run --package api python -m api.scripts.seed",
+    "stack": "docker compose up --build"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.5"
+  }
+}
