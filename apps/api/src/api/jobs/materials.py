@@ -1,13 +1,10 @@
-import logging
 import uuid
 
-logger = logging.getLogger(__name__)
+from api.core import db as core_db
+from api.services import material_service
 
 
 async def process_material(material_id: uuid.UUID) -> None:
-    """Extract, chunk and embed one material (implemented in P1).
-
-    CPU-heavy parsing must run in a thread (``starlette.concurrency.run_in_threadpool``)
-    so it does not block the event loop.
-    """
-    logger.info("Stub job process_material received material_id=%s", material_id)
+    """Extract, chunk and embed one material in its own DB session."""
+    async with core_db.async_session_factory() as db:
+        await material_service.process_material(db, material_id)

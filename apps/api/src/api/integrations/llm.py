@@ -22,6 +22,11 @@ def get_chat_model(**kwargs: Any) -> Any:
 
 def get_embeddings(**kwargs: Any) -> Any:
     """Lazily instantiate the configured LangChain embeddings model from environment settings."""
+    if settings.embedding_provider.strip().lower() == "fake":
+        from langchain_core.embeddings import DeterministicFakeEmbedding
+
+        return DeterministicFakeEmbedding(size=settings.embedding_dim)
+
     if not settings.embedding_provider or not settings.embedding_model:
         raise RuntimeError(
             "EMBEDDING_PROVIDER and EMBEDDING_MODEL must be configured before generating embeddings."

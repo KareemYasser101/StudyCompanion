@@ -70,6 +70,8 @@ def test_llm_factories_are_lazy_and_require_env_only_when_called(
 ) -> None:
     monkeypatch.setattr(config.settings, "llm_provider", "")
     monkeypatch.setattr(config.settings, "llm_model", "")
+    monkeypatch.setattr(config.settings, "embedding_provider", "")
+    monkeypatch.setattr(config.settings, "embedding_model", "")
     monkeypatch.setattr(config.settings, "llm_api_key", "")
     with pytest.raises(RuntimeError):
         llm.get_chat_model()
