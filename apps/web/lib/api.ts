@@ -241,3 +241,42 @@ export const materialsApi = {
       },
     ),
 };
+
+export interface ChatSource {
+  label: string;
+  material_id: string;
+  filename: string;
+  mime: string;
+  page_or_slide: number;
+}
+
+export interface ChatRequestInput {
+  course_id: string;
+  material_id?: string | null;
+  question: string;
+}
+
+export interface ChatResponse {
+  found: boolean;
+  answer: string;
+  sources: ChatSource[];
+  remaining_quota: number;
+}
+
+export interface ChatQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+}
+
+export const chatApi = {
+  quota: () =>
+    apiFetch<ChatQuota>("/chat/quota", {
+      method: "GET",
+    }),
+  ask: (data: ChatRequestInput) =>
+    apiFetch<ChatResponse>("/chat", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};

@@ -9,9 +9,15 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  maxWidthClassName?: string;
 }
 
-export function Dialog({ open, onOpenChange, children }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  children,
+  maxWidthClassName = "max-w-md",
+}: DialogProps) {
   React.useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -35,7 +41,9 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
         className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
         onClick={() => onOpenChange(false)}
       />
-      <div className="relative z-10 w-full max-w-md">{children}</div>
+      <div className={cn("relative z-10 w-full", maxWidthClassName)}>
+        {children}
+      </div>
     </div>
   );
 }

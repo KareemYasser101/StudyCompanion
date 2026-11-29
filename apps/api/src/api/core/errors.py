@@ -42,7 +42,7 @@ class UnsupportedMediaTypeError(AppError):
 
 
 class QuotaExceededError(AppError):
-    def __init__(self, detail: str = "Daily AI request quota reached. Try again tomorrow.") -> None:
+    def __init__(self, detail: str = "Daily limit reached, resets at midnight.") -> None:
         super().__init__(429, detail)
 
 

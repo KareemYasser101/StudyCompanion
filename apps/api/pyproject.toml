@@ -12,6 +12,8 @@ dependencies = [
     "fastapi==0.165.0",
     "httpx==0.29.0",
     "langchain==1.5.2",
+    "langchain-google-genai==3.2.0",
+    "langchain-openai==1.8.5",
     "langchain-text-splitters==1.2.0",
     "numpy==2.5.5",
     "pgvector==0.5.1",
@@ -23,6 +25,7 @@ dependencies = [
     "python-pptx==1.0.2",
     "sqlalchemy[asyncio]==2.1.9",
     "tenacity==9.2.1",
+    "tzdata==2026.6",
     "uvicorn[standard]==0.55.0",
 ]
 
