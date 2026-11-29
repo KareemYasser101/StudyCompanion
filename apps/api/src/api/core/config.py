@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     embedding_dim: int = 1536
     llm_api_key: str = ""
     ai_daily_quota: int = 50
+    ai_quota_timezone: str = "Africa/Cairo"
+    retrieval_similarity_threshold: float = 0.30
+    llm_timeout_seconds: float = 30.0
 
 
 @lru_cache

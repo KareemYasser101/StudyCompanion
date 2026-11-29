@@ -126,3 +126,157 @@ export const canvasApi = {
       method: "GET",
     }),
 };
+
+export interface Course {
+  id: string;
+  source: "manual" | "canvas" | string;
+  canvas_id: string | null;
+  name: string;
+  code: string | null;
+  file_count: number;
+}
+
+export interface Material {
+  id: string;
+  course_id: string;
+  source: "upload" | "canvas" | string;
+  filename: string;
+  mime: string;
+  size_bytes: number;
+  status: "pending" | "extracting" | "embedding" | "indexed" | "failed" | string;
+  error: string | null;
+  created_at: string;
+}
+
+export interface CourseDetail extends Course {
+  materials: Material[];
+  deadlines: Array<{
+    id: string;
+    kind: string;
+    title: string;
+    due_at: string | null;
+  }>;
+}
+
+export interface CreateCourseInput {
+  name: string;
+  code?: string | null;
+}
+
+export interface UploadFileResult {
+  filename: string;
+  status: "accepted" | "rejected" | "duplicate";
+  status_code: number | null;
+  reason: string | null;
+  material: Material | null;
+}
+
+export interface UploadMaterialsResponse {
+  results: UploadFileResult[];
+}
+
+export interface MaterialChunk {
+  id: string;
+  page_or_slide: number;
+  content: string;
+}
+
+export interface MaterialChunksResponse {
+  material_id: string;
+  filename: string;
+  mime: string;
+  page: number;
+  chunks: MaterialChunk[];
+}
+
+export const coursesApi = {
+  list: () =>
+    apiFetch<Course[]>("/courses", {
+      method: "GET",
+    }),
+  create: (data: CreateCourseInput) =>
+    apiFetch<Course>("/courses", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  get: (courseId: string) =>
+    apiFetch<CourseDetail>(`/courses/${courseId}`, {
+      method: "GET",
+    }),
+  remove: (courseId: string) =>
+    apiFetch<{ detail: string }>(`/courses/${courseId}`, {
+      method: "DELETE",
+    }),
+};
+
+export const materialsApi = {
+  list: (courseId: string) =>
+    apiFetch<Material[]>(`/materials?course_id=${encodeURIComponent(courseId)}`, {
+      method: "GET",
+    }),
+  upload: (courseId: string, files: File[]) => {
+    const formData = new FormData();
+    formData.append("course_id", courseId);
+    for (const file of files) {
+      formData.append("files", file);
+    }
+    return apiFetch<UploadMaterialsResponse>("/materials", {
+      method: "POST",
+      body: formData,
+    });
+  },
+  remove: (materialId: string) =>
+    apiFetch<{ detail: string }>(`/materials/${materialId}`, {
+      method: "DELETE",
+    }),
+  retry: (materialId: string) =>
+    apiFetch<Material>(`/materials/${materialId}/retry`, {
+      method: "POST",
+    }),
+  chunks: (materialId: string, page: number) =>
+    apiFetch<MaterialChunksResponse>(
+      `/materials/${materialId}/chunks?page=${page}`,
+      {
+        method: "GET",
+      },
+    ),
+};
+
+export interface ChatSource {
+  label: string;
+  material_id: string;
+  filename: string;
+  mime: string;
+  page_or_slide: number;
+}
+
+export interface ChatRequestInput {
+  course_id: string;
+  material_id?: string | null;
+  question: string;
+}
+
+export interface ChatResponse {
+  found: boolean;
+  answer: string;
+  sources: ChatSource[];
+  remaining_quota: number;
+}
+
+export interface ChatQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+}
+
+export const chatApi = {
+  quota: () =>
+    apiFetch<ChatQuota>("/chat/quota", {
+      method: "GET",
+    }),
+  ask: (data: ChatRequestInput) =>
+    apiFetch<ChatResponse>("/chat", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};

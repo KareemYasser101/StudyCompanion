@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from api.core.errors import register_error_handlers
 from api.integrations.storage import ensure_bucket
 from api.jobs.recovery import recover_unfinished_jobs
-from api.routers import auth, canvas
+from api.routers import auth, canvas, chat, courses, files, materials
 
 
 @asynccontextmanager
@@ -27,6 +27,10 @@ def create_app() -> FastAPI:
     register_error_handlers(application)
     application.include_router(auth.router)
     application.include_router(canvas.router)
+    application.include_router(courses.router)
+    application.include_router(materials.router)
+    application.include_router(files.router)
+    application.include_router(chat.router)
 
     @application.get("/health", tags=["health"])
     async def health() -> dict[str, str]:

@@ -7,10 +7,14 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from api.core import db as core_db
 from api.core.config import settings
 from api.core.db import Base, get_db
+from api.integrations.storage import storage
 from api.main import app
 import api.models  # noqa: F401
+
+TEST_S3_BUCKET = "materials-test"
 
 
 def _build_test_urls() -> tuple[str, str, str]:
@@ -44,6 +48,26 @@ async def test_engine() -> AsyncGenerator[AsyncEngine, None]:
     yield engine
 
     await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def configure_test_env(
+    monkeypatch: pytest.MonkeyPatch,
+    test_engine: AsyncEngine,
+) -> AsyncGenerator[None, None]:
+    test_session_factory = async_sessionmaker(
+        test_engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+    )
+    monkeypatch.setattr(core_db, "async_session_factory", test_session_factory)
+    monkeypatch.setattr(settings, "embedding_provider", "fake")
+    monkeypatch.setattr(storage, "bucket", TEST_S3_BUCKET)
+    storage.ensure_bucket()
+
+    yield
+
+    storage.delete_prefix("")
 
 
 @pytest.fixture(autouse=True)
