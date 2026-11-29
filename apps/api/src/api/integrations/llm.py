@@ -76,8 +76,13 @@ def get_chat_model(**kwargs: Any) -> BaseChatModel:
     from langchain.chat_models import init_chat_model
 
     init_kwargs: dict[str, Any] = dict(kwargs)
+    init_kwargs.setdefault("max_retries", 2)
     if provider == "google_genai":
         init_kwargs.setdefault("google_api_key", settings.llm_api_key)
+        init_kwargs.setdefault("timeout", settings.llm_timeout_seconds)
+    elif provider == "openai":
+        init_kwargs.setdefault("api_key", settings.llm_api_key)
+        init_kwargs.setdefault("request_timeout", settings.llm_timeout_seconds)
     else:
         init_kwargs.setdefault("api_key", settings.llm_api_key)
 
