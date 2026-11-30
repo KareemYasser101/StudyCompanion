@@ -142,7 +142,7 @@ export default function RegisterPage() {
               name="email"
               type="email"
               autoComplete="email"
-              placeholder="student@eui.edu.eg"
+              placeholder="22-101100@students.eui.edu.eg"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={Boolean(fieldErrors.email)}

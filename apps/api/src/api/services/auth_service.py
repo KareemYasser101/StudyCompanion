@@ -16,10 +16,15 @@ def validate_eui_email(email: str) -> str:
     normalized = email.strip().lower()
     if "@" not in normalized:
         raise BadRequestError("Enter a valid email address.")
-    _, domain = normalized.rsplit("@", 1)
+    local, domain = normalized.rsplit("@", 1)
     expected_domain = settings.eui_email_domain.strip().lower()
-    if domain != expected_domain:
-        raise BadRequestError(f"Email must belong to the @{expected_domain} domain.")
+    is_valid_domain = domain == expected_domain or (
+        domain.endswith(f".{expected_domain}") and not domain.startswith(".")
+    )
+    if not local or not is_valid_domain:
+        raise BadRequestError(
+            f"Email must belong to @{expected_domain} or a subdomain (e.g. @students.{expected_domain})."
+        )
     return normalized
 
 

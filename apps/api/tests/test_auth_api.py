@@ -42,6 +42,16 @@ async def test_register_duplicate_email_returns_409(client: AsyncClient) -> None
     assert "detail" in second.json()
 
 
+async def test_register_student_subdomain_returns_201(client: AsyncClient) -> None:
+    student_email = f"22-101100@students.{EUI_DOMAIN}"
+    resp = await client.post(
+        "/auth/register",
+        json=_valid_register_payload(email=student_email),
+    )
+    assert resp.status_code == 201
+    assert resp.json()["email"] == student_email
+
+
 async def test_register_invalid_domain_returns_400(client: AsyncClient) -> None:
     resp = await client.post(
         "/auth/register",
