@@ -81,6 +81,10 @@ def get_chat_model(**kwargs: Any) -> BaseChatModel:
     else:
         init_kwargs.setdefault("api_key", settings.llm_api_key)
 
+    if provider == "groq":
+        init_kwargs.setdefault("base_url", "https://api.groq.com/openai/v1")
+        provider = "openai"
+
     return init_chat_model(  # type: ignore[return-value]
         model=settings.llm_model,
         model_provider=provider,
@@ -100,14 +104,17 @@ def get_embeddings(**kwargs: Any) -> Embeddings:
         raise RuntimeError(
             "EMBEDDING_PROVIDER and EMBEDDING_MODEL must be configured before generating embeddings."
         )
-    if not settings.llm_api_key:
-        raise RuntimeError("LLM_API_KEY must be configured before generating embeddings.")
+    embedding_api_key = settings.embedding_api_key or settings.llm_api_key
+    if not embedding_api_key:
+        raise RuntimeError(
+            "EMBEDDING_API_KEY or LLM_API_KEY must be configured before generating embeddings."
+        )
 
     from langchain.embeddings import init_embeddings
 
     init_kwargs: dict[str, Any] = dict(kwargs)
     if provider == "google_genai":
-        init_kwargs.setdefault("google_api_key", settings.llm_api_key)
+        init_kwargs.setdefault("google_api_key", embedding_api_key)
         model = init_embeddings(
             model=settings.embedding_model,
             provider=provider,
@@ -115,7 +122,7 @@ def get_embeddings(**kwargs: Any) -> Embeddings:
         )
         return _GoogleEmbeddingsAdapter(model, output_dimensionality=settings.embedding_dim)
 
-    init_kwargs.setdefault("api_key", settings.llm_api_key)
+    init_kwargs.setdefault("api_key", embedding_api_key)
     if provider == "openai" and settings.embedding_model.startswith("text-embedding-3-"):
         init_kwargs.setdefault("dimensions", settings.embedding_dim)
 

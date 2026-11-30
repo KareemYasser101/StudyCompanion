@@ -18,11 +18,23 @@ def test_validate_eui_email_accepts_configured_domain() -> None:
         auth_service.validate_eui_email(f"  Student.One@{expected_domain.upper()} ")
         == f"student.one@{expected_domain.lower()}"
     )
+    assert (
+        auth_service.validate_eui_email(f"22-101100@students.{expected_domain}")
+        == f"22-101100@students.{expected_domain.lower()}"
+    )
 
 
-def test_validate_eui_email_rejects_external_domain() -> None:
+@pytest.mark.parametrize(
+    "invalid_email",
+    [
+        "student@gmail.com",
+        f"student@fake{config.settings.eui_email_domain}",
+        f"student@.{config.settings.eui_email_domain}",
+    ],
+)
+def test_validate_eui_email_rejects_external_domain(invalid_email: str) -> None:
     with pytest.raises(BadRequestError):
-        auth_service.validate_eui_email("student@gmail.com")
+        auth_service.validate_eui_email(invalid_email)
 
 
 @pytest.mark.parametrize(
@@ -77,10 +89,29 @@ def test_llm_factories_are_lazy_and_require_env_only_when_called(
     monkeypatch.setattr(config.settings, "embedding_provider", "")
     monkeypatch.setattr(config.settings, "embedding_model", "")
     monkeypatch.setattr(config.settings, "llm_api_key", "")
+    monkeypatch.setattr(config.settings, "embedding_api_key", "")
     with pytest.raises(RuntimeError):
         llm.get_chat_model()
     with pytest.raises(RuntimeError):
         llm.get_embeddings()
+
+
+def test_groq_chat_uses_openai_compatible_base_url_and_separate_embedding_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(config.settings, "llm_provider", "groq")
+    monkeypatch.setattr(config.settings, "llm_model", "llama-3.3-70b-versatile")
+    monkeypatch.setattr(config.settings, "llm_api_key", "gsk_test_key")
+    monkeypatch.setattr(config.settings, "embedding_provider", "google_genai")
+    monkeypatch.setattr(config.settings, "embedding_model", "gemini-embedding-001")
+    monkeypatch.setattr(config.settings, "embedding_api_key", "google_test_key")
+
+    chat_model = llm.get_chat_model()
+    assert getattr(chat_model, "model_name", None) == "llama-3.3-70b-versatile"
+    assert getattr(chat_model, "openai_api_base", None) == "https://api.groq.com/openai/v1"
+
+    embeddings = llm.get_embeddings()
+    assert isinstance(embeddings, llm._GoogleEmbeddingsAdapter)
 
 
 async def test_ai_quota_enforcement(
