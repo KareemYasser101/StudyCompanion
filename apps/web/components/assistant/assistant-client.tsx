@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import { SlideCitationModal } from "@/components/assistant/slide-citation-modal";
 import { Alert } from "@/components/ui/alert";
@@ -58,67 +60,139 @@ function pdfHref(source: ChatSource): string {
   return `/api/files/${encodeURIComponent(source.material_id)}#page=${source.page_or_slide}`;
 }
 
+function injectCitationLinks(answer: string, byLabel: Map<string, ChatSource>): string {
+  if (!byLabel.size) {
+    return answer;
+  }
+  return answer
+    .split(/(```[\s\S]*?```|`[^`\n]+`)/g)
+    .map((segment) => {
+      if (segment.startsWith("`")) {
+        return segment;
+      }
+      return segment.replace(/\[([^\]]*\bS\d+\b[^\]]*)\]/g, (_match, inner: string) => {
+        const linked = inner.replace(/\b(S\d+)\b/g, (token: string) =>
+          byLabel.has(token) ? `[${token}](#citation-${token})` : token,
+        );
+        return `[${linked}]`;
+      });
+    })
+    .join("");
+}
+
 function renderAnswerWithCitations(
   answer: string,
   sources: ChatSource[],
   onOpenPptx: (source: ChatSource) => void,
 ) {
-  if (!sources.length) {
-    return <p className="whitespace-pre-wrap text-sm leading-relaxed">{answer}</p>;
-  }
-
   const byLabel = new Map(sources.map((s) => [s.label, s]));
-  const bracketParts = answer.split(/(\[[^\]]*\bS\d+\b[^\]]*\])/g);
+  const markdown = injectCitationLinks(answer, byLabel);
 
   return (
-    <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
-      {bracketParts.map((part, idx) => {
-        if (!/^\[[^\]]*\bS\d+\b[^\]]*\]$/.test(part)) {
-          return <Fragment key={idx}>{part}</Fragment>;
-        }
-
-        const inner = part.slice(1, -1);
-        const tokens = inner.split(/(\bS\d+\b)/g);
-
-        return (
-          <Fragment key={idx}>
-            <span>[</span>
-            {tokens.map((token, tokenIdx) => {
-              const source = byLabel.get(token);
-              if (!source) {
-                return <Fragment key={tokenIdx}>{token}</Fragment>;
-              }
-              if (source.mime === PPTX_MIME) {
+    <div className="text-sm leading-relaxed text-slate-800">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children }) => (
+            <h1 className="mb-2 mt-3 text-base font-semibold text-slate-900 first:mt-0">
+              {children}
+            </h1>
+          ),
+          h2: ({ children }) => (
+            <h2 className="mb-1.5 mt-3 text-sm font-semibold text-slate-900 first:mt-0">
+              {children}
+            </h2>
+          ),
+          h3: ({ children }) => (
+            <h3 className="mb-1 mt-2.5 text-sm font-semibold text-slate-900 first:mt-0">
+              {children}
+            </h3>
+          ),
+          p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+          ul: ({ children }) => (
+            <ul className="mb-2 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>
+          ),
+          li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+          blockquote: ({ children }) => (
+            <blockquote className="mb-2 border-l-2 border-slate-300 pl-3 italic text-slate-700 last:mb-0">
+              {children}
+            </blockquote>
+          ),
+          pre: ({ children }) => (
+            <pre className="mb-2 overflow-x-auto rounded-md bg-slate-900 p-3 text-xs text-slate-100 last:mb-0 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit">
+              {children}
+            </pre>
+          ),
+          code: ({ children }) => (
+            <code className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-xs text-slate-900">
+              {children}
+            </code>
+          ),
+          table: ({ children }) => (
+            <div className="mb-2 overflow-x-auto last:mb-0">
+              <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                {children}
+              </table>
+            </div>
+          ),
+          th: ({ children }) => (
+            <th className="border border-slate-300 bg-slate-100 px-2.5 py-1.5 font-semibold text-slate-900">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => (
+            <td className="border border-slate-200 px-2.5 py-1.5 align-top">{children}</td>
+          ),
+          hr: () => <hr className="my-3 border-slate-200" />,
+          a: ({ href, children }) => {
+            if (href?.startsWith("#citation-")) {
+              const label = href.slice("#citation-".length);
+              const source = byLabel.get(label);
+              if (source) {
+                if (source.mime === PPTX_MIME) {
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenPptx(source)}
+                      title={`Open ${source.filename} Slide ${source.page_or_slide}`}
+                      className="mx-0.5 inline-flex items-center rounded bg-primary/10 px-1 py-0.5 text-xs font-semibold text-primary hover:bg-primary/20"
+                    >
+                      {children}
+                    </button>
+                  );
+                }
                 return (
-                  <button
-                    key={tokenIdx}
-                    type="button"
-                    onClick={() => onOpenPptx(source)}
-                    title={`Open ${source.filename} Slide ${source.page_or_slide}`}
+                  <a
+                    href={pdfHref(source)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`Open ${source.filename} page ${source.page_or_slide}`}
                     className="mx-0.5 inline-flex items-center rounded bg-primary/10 px-1 py-0.5 text-xs font-semibold text-primary hover:bg-primary/20"
                   >
-                    {token}
-                  </button>
+                    {children}
+                  </a>
                 );
               }
-              return (
-                <a
-                  key={tokenIdx}
-                  href={pdfHref(source)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={`Open ${source.filename} page ${source.page_or_slide}`}
-                  className="mx-0.5 inline-flex items-center rounded bg-primary/10 px-1 py-0.5 text-xs font-semibold text-primary hover:bg-primary/20"
-                >
-                  {token}
-                </a>
-              );
-            })}
-            <span>]</span>
-          </Fragment>
-        );
-      })}
-    </p>
+            }
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-2 hover:text-primary/80"
+              >
+                {children}
+              </a>
+            );
+          },
+        }}
+      >
+        {markdown}
+      </ReactMarkdown>
+    </div>
   );
 }
 
