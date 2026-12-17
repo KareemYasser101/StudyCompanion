@@ -1,11 +1,17 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { Suspense } from "react";
+
+import { QuizzesClient } from "@/components/quizzes/quizzes-client";
 
 export default function QuizzesPage() {
   return (
-    <PlaceholderPage
-      title="Quizzes"
-      description="Generate practice quizzes from your lecture materials and track weak topics."
-      phase="Phase P3"
-    />
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl text-sm text-muted-foreground">
+          Loading practice quizzes...
+        </div>
+      }
+    >
+      <QuizzesClient />
+    </Suspense>
   );
 }

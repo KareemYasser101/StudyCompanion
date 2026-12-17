@@ -1,11 +1,17 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { Suspense } from "react";
+
+import { FlashcardsClient } from "@/components/flashcards/flashcards-client";
 
 export default function FlashcardsPage() {
   return (
-    <PlaceholderPage
-      title="Flashcards"
-      description="Generate and review spaced-repetition flashcards organized by course."
-      phase="Phase P4"
-    />
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl text-sm text-muted-foreground">
+          Loading flashcards...
+        </div>
+      }
+    >
+      <FlashcardsClient />
+    </Suspense>
   );
 }

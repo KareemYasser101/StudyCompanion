@@ -7,8 +7,8 @@ from starlette.concurrency import run_in_threadpool
 
 from api.core.errors import BadRequestError, NotFoundError
 from api.integrations.storage import storage
-from api.repositories import course_repository, material_repository
-from api.schemas.course import CourseCreateRequest, CourseDetailOut, CourseOut
+from api.repositories import course_repository, deadline_repository, material_repository
+from api.schemas.course import CourseCreateRequest, CourseDetailOut, CourseOut, DeadlineOut
 from api.schemas.material import MaterialOut
 
 logger = logging.getLogger(__name__)
@@ -73,6 +73,7 @@ async def get_course_detail(
         raise NotFoundError("Course not found.")
 
     materials = await material_repository.list_by_course(db, user_id, course_id)
+    deadlines = await deadline_repository.list_by_course(db, course_id)
     return CourseDetailOut(
         id=course.id,
         source=course.source,
@@ -81,7 +82,7 @@ async def get_course_detail(
         code=course.code,
         file_count=len(materials),
         materials=[MaterialOut.model_validate(m) for m in materials],
-        deadlines=[],
+        deadlines=[DeadlineOut.model_validate(d) for d in deadlines],
     )
 
 

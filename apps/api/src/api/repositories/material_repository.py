@@ -1,3 +1,4 @@
+from datetime import datetime
 import uuid
 
 from sqlalchemy import select
@@ -47,6 +48,19 @@ async def get_by_course_and_sha256(
     return result.scalar_one_or_none()
 
 
+async def get_by_course_and_canvas_file_id(
+    db: AsyncSession,
+    course_id: uuid.UUID,
+    canvas_file_id: str,
+) -> Material | None:
+    stmt = select(Material).where(
+        Material.course_id == course_id,
+        Material.canvas_file_id == canvas_file_id,
+    )
+    result = await db.execute(stmt)
+    return result.scalar_one_or_none()
+
+
 async def list_unfinished(db: AsyncSession) -> list[Material]:
     stmt = select(Material).where(Material.status.in_(("pending", "extracting", "embedding")))
     result = await db.execute(stmt)
@@ -66,12 +80,16 @@ async def create(
     size_bytes: int,
     sha256: str,
     status: str = "pending",
+    canvas_file_id: str | None = None,
+    canvas_updated_at: datetime | None = None,
 ) -> Material:
     material = Material(
         id=material_id,
         user_id=user_id,
         course_id=course_id,
         source=source,
+        canvas_file_id=canvas_file_id,
+        canvas_updated_at=canvas_updated_at,
         filename=filename,
         mime=mime,
         object_key=object_key,
@@ -80,6 +98,30 @@ async def create(
         status=status,
     )
     db.add(material)
+    await db.commit()
+    await db.refresh(material)
+    return material
+
+
+async def update_canvas_material(
+    db: AsyncSession,
+    material: Material,
+    *,
+    filename: str,
+    mime: str,
+    object_key: str,
+    size_bytes: int,
+    sha256: str,
+    canvas_updated_at: datetime | None,
+) -> Material:
+    material.filename = filename
+    material.mime = mime
+    material.object_key = object_key
+    material.size_bytes = size_bytes
+    material.sha256 = sha256
+    material.canvas_updated_at = canvas_updated_at
+    material.status = "pending"
+    material.error = None
     await db.commit()
     await db.refresh(material)
     return material

@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  AlertTriangle,
   BookOpen,
   FileText,
   GraduationCap,
   HelpCircle,
   Layers,
   LayoutDashboard,
+  Link2,
   LogOut,
   Menu,
   MessageSquare,
@@ -18,7 +20,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { authApi, type User } from "@/lib/api";
+import { authApi, canvasApi, type CanvasStatus, type User } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -28,6 +30,7 @@ const NAV_ITEMS = [
   { href: "/quizzes", label: "Quizzes", icon: HelpCircle },
   { href: "/flashcards", label: "Flashcards", icon: Layers },
   { href: "/summaries", label: "Summaries", icon: FileText },
+  { href: "/canvas", label: "Canvas Sync", icon: Link2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -39,6 +42,7 @@ export default function AppShellLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
+  const [canvasStatus, setCanvasStatus] = useState<CanvasStatus | null>(null);
   const [checking, setChecking] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -51,6 +55,14 @@ export default function AppShellLayout({
         if (active) {
           setUser(me);
           setChecking(false);
+          canvasApi
+            .status()
+            .then((status) => {
+              if (active) setCanvasStatus(status);
+            })
+            .catch(() => {
+              // ignore non-critical banner check
+            });
         }
       })
       .catch(() => {
@@ -61,7 +73,7 @@ export default function AppShellLayout({
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, pathname]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -174,6 +186,24 @@ export default function AppShellLayout({
           </button>
           <span className="font-semibold text-slate-900">StudyCompanion</span>
         </header>
+
+        {canvasStatus?.token_status === "invalid" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-6 py-2.5 text-sm text-amber-900">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>
+                Your Canvas access token is invalid or expired. Reconnect to keep syncing courses,
+                files, and deadlines.
+              </span>
+            </div>
+            <Link
+              href="/canvas"
+              className="inline-flex items-center rounded-md border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100"
+            >
+              Reconnect Canvas
+            </Link>
+          </div>
+        ) : null}
 
         <main className="flex-1 p-6 md:p-8">{children}</main>
       </div>

@@ -1,6 +1,7 @@
 import uuid
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.models.course import Course
@@ -42,6 +43,38 @@ async def create(
     await db.commit()
     await db.refresh(course)
     return course
+
+
+async def upsert_canvas_course(
+    db: AsyncSession,
+    *,
+    user_id: uuid.UUID,
+    canvas_id: str,
+    name: str,
+    code: str | None,
+) -> Course:
+    stmt = (
+        pg_insert(Course)
+        .values(
+            id=uuid.uuid4(),
+            user_id=user_id,
+            source="canvas",
+            canvas_id=canvas_id,
+            name=name[:255],
+            code=code[:64] if code else None,
+        )
+        .on_conflict_do_update(
+            constraint="uq_courses_user_canvas",
+            set_={
+                "name": name[:255],
+                "code": code[:64] if code else None,
+            },
+        )
+        .returning(Course)
+    )
+    result = await db.execute(stmt)
+    await db.commit()
+    return result.scalar_one()
 
 
 async def delete(db: AsyncSession, course: Course) -> None:
