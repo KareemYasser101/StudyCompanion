@@ -1,121 +1,141 @@
 # StudyCompanion
 
-AI-Powered Study Companion for Egypt University of Informatics (EUI) students (CSE 321, Fall 2026).
+AI-Powered Study Companion for Egypt University of Informatics (EUI) students (CSE 321 Software Engineering, Fall 2026).
 
-Turn lecture slides (PDF and PPTX) into cited AI answers, practice quizzes, spaced-repetition flashcards, and structured summaries.
+StudyCompanion takes lecture slides (PDF and PPTX), either uploaded by the student or imported from Canvas LMS. From them it produces AI answers that cite the source slides, practice quizzes, spaced-repetition flashcards and lecture summaries. A dashboard shows what to study next.
 
 ## Project Status
 
-### Implemented (Current Version: Phases P0–P2)
+All planned phases (P0–P7) are implemented. The backend test suite has **73 tests** and all of them pass (`pnpm test`).
 
-End-to-end working user flows currently available in the app:
-
-- **Authentication & Accounts (Phase P0 — UC-01, UC-02)**
-  - Register with an EUI email (`@eui.edu.eg` or any subdomain such as `@students.eui.edu.eg`, e.g. `22-101100@students.eui.edu.eg`)
-  - Log in, log out, and session persistence via bcrypt password hashing and `httpOnly` JWT cookies (`/login`, `/register`, `GET /auth/me`)
-- **Courses & Lecture Materials (Phase P1 — UC-06, UC-07, UC-08)**
-  - Create, browse, and delete manual courses (`/courses`, `/courses/[id]`)
-  - Upload PDF and PPTX lecture materials to RustFS (S3-compatible object storage) with size/type/duplicate validation
-  - Background extraction per page/slide, text chunking, and pgvector embedding & indexing with live status polling, retry on failure, and material deletion
-  - Inline PDF page viewer (`/api/files/{id}#page=N`) and PPTX slide viewer modal
-- **AI Study Assistant (Phase P2 — UC-09, UC-10)**
-  - Course-scoped and file-scoped semantic retrieval over indexed lecture chunks (`/assistant`, `POST /chat`)
-  - Grounded Markdown answers with clickable `[S1]` page/slide citations
-  - "Not found in your materials" safeguard when no relevant chunks meet the similarity threshold (does not count against daily quota)
-  - Per-user daily AI quota tracking (`GET /chat/quota`, default `50` requests/day in `Africa/Cairo`)
-
-### To Be Implemented (Upcoming Phases P3–P7)
-
-The navigation includes placeholder screens for upcoming features that are not yet built:
-
-- **Practice Quizzes (Phase P3 — UC-12, UC-15):** AI-generated MCQ and True/False quizzes, server-side grading, weak-topic detection, and retakes (`/quizzes`)
-- **Flashcards & Lecture Summaries (Phase P4 — UC-13, UC-14, UC-16):** SM-2 spaced-repetition flashcards (`/flashcards`) and cached lecture summaries with Markdown export (`/summaries`)
-- **Canvas LMS Integration (Phase P5 — UC-03, UC-04, UC-05):** Encrypted Canvas personal access token setup and automatic sync of courses, files, and deadlines (`/canvas`)
-- **Dashboard & Account Settings (Phase P6 — UC-17, UC-18):** Overview of deadlines, due flashcards, weak topics, and quiz history (`/dashboard`), plus profile, password change, and account deletion (`/settings`)
-- **Hardening & Demo Seed (Phase P7):** Demo seed script (`pnpm seed`) and final end-to-end polish
+| Phase | Feature | Use cases | Screens / endpoints |
+|---|---|---|---|
+| P0 | Register, log in, log out (EUI email only, bcrypt, httpOnly JWT cookie) | UC-01, UC-02 | `/register`, `/login`, `/auth/*` |
+| P1 | Courses and lecture materials: upload PDF/PPTX, extract text, chunk, embed and index with pgvector | UC-06, UC-07, UC-08 | `/courses`, `/materials`, `/files` |
+| P2 | AI study assistant: grounded answers with `[S1]` page/slide citations, "not found in your materials" safeguard, daily AI quota | UC-09, UC-10 | `/assistant`, `/chat` |
+| P3 | Practice quizzes: MCQ and True/False generation, server-side grading, weak-topic detection, retakes | UC-12, UC-15 | `/quizzes`, `/attempts` |
+| P4 | SM-2 flashcards and cached lecture summaries with Markdown export | UC-13, UC-14, UC-16 | `/flashcards`, `/summaries` |
+| P5 | Canvas LMS: encrypted personal access token, import of courses, files and deadlines | UC-03, UC-04 | `/canvas` |
+| P6 | Dashboard (due cards, average score, next deadline, indexed files, weak topics, recent quizzes) and account settings (profile, password change, Canvas disconnect, account deletion) | UC-05, UC-17, UC-18 | `/dashboard`, `/settings`, `/account` |
+| P7 | Demo seed script and final polish | — | `pnpm seed` |
 
 ## Architecture
 
-- **`apps/web`** — Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui. Proxies `/api/*` to FastAPI via Next.js rewrites (same-origin cookie auth, no CORS).
-- **`apps/api`** — Layered FastAPI backend (routers → services → repositories / integrations) with FastAPI `BackgroundTasks` for file processing, PostgreSQL 16 + `pgvector`, and RustFS (S3-compatible object storage).
-- **`docs/`** — SRS deliverables.
+- **`apps/web`**: Next.js (App Router, TypeScript), Tailwind CSS and shadcn/ui. Next.js rewrites proxy `/api/*` to FastAPI, so cookie auth stays same-origin and no CORS setup is needed.
+- **`apps/api`**: layered FastAPI backend (routers → services → repositories / integrations).
+  - PostgreSQL 16 with `pgvector`, accessed through SQLAlchemy async with Alembic migrations.
+  - RustFS, an S3-compatible object store, holds the lecture files.
+  - FastAPI `BackgroundTasks` handle file processing.
+  - Groq is the LLM and Gemini provides the embeddings.
+- **`docs/`**: SRS deliverables and diagrams.
 
 ## Prerequisites
 
-- Python 3.12 + [uv](https://docs.astral.sh/uv/)
-- Node.js 20 + pnpm 9 (`corepack enable`)
-- Docker + Docker Compose
-- API keys for:
-  - **Groq** (`LLM_API_KEY`) — chat completion (`LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`)
-  - **Google AI Studio / Gemini** (`EMBEDDING_API_KEY`) — document & query embeddings (`EMBEDDING_PROVIDER=google_genai`, `EMBEDDING_MODEL=gemini-embedding-001`)
+- Python 3.12 and [uv](https://docs.astral.sh/uv/)
+- Node.js 20 and pnpm 9 (`corepack enable`)
+- Docker and Docker Compose
+- API keys (only needed for the real AI features; see "Running without API keys" below):
+  - **Groq** (`LLM_API_KEY`) for chat, quizzes, flashcards and summaries
+  - **Google AI Studio / Gemini** (`EMBEDDING_API_KEY`) for document and query embeddings
 
-## Quick Start (Local Development)
+## Setup and Run (from a clean clone)
 
-1. **Install dependencies:**
+1. **Install dependencies**
    ```bash
-   pnpm install && uv sync
+   pnpm install
+   uv sync
    ```
 
-2. **Create `.env` from `.env.example`:**
+2. **Create `.env`**
    ```bash
    cp .env.example .env
    ```
-   Generate `JWT_SECRET` and `FERNET_KEY`:
+   Generate the two secrets:
    ```bash
-   python3 -c "import secrets; print(secrets.token_urlsafe(48))"
-   uv run --package api python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   python3 -c "import secrets; print(secrets.token_urlsafe(48))"                                   # JWT_SECRET
+   uv run --package api python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"  # FERNET_KEY
    ```
-   Set the generated secrets and your API keys in `.env`:
-   - `JWT_SECRET=<generated>`
-   - `FERNET_KEY=<generated>`
-   - `LLM_API_KEY=<your-groq-api-key>`
-   - `EMBEDDING_API_KEY=<your-google-gemini-api-key>`
+   Then fill in `.env`:
 
-   > `.env.example` already pre-fills `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-120b`, `EMBEDDING_PROVIDER=google_genai`, `EMBEDDING_MODEL=gemini-embedding-001`, and `EMBEDDING_DIM=1536`.
+   | Key | Value |
+   |---|---|
+   | `JWT_SECRET` | generated above |
+   | `FERNET_KEY` | generated above (encrypts Canvas tokens) |
+   | `LLM_API_KEY` | your Groq key |
+   | `EMBEDDING_API_KEY` | your Gemini key |
 
-3. **Start infrastructure services** (PostgreSQL + pgvector, RustFS):
+   The rest of `.env.example` already holds working local defaults: database URL, RustFS credentials, ports, `LLM_MODEL=openai/gpt-oss-120b`, `EMBEDDING_MODEL=gemini-embedding-001`, `EMBEDDING_DIM=1536`, `AI_DAILY_QUOTA=50` and `AI_QUOTA_TIMEZONE=Africa/Cairo`.
+
+3. **Start the database and object storage**
    ```bash
    pnpm infra
    ```
-   Default host ports (configurable via `.env`):
-   - PostgreSQL: `5442` (`POSTGRES_PORT`)
-   - RustFS S3 / Console: `9010` / `9011` (`RUSTFS_PORT`, `RUSTFS_CONSOLE_PORT`)
+   This starts PostgreSQL + pgvector on port `5442` and RustFS on `9010` (S3) and `9011` (console). The ports can be changed in `.env`.
 
-4. **Run database migrations:**
+4. **Create the database schema**
    ```bash
    pnpm migrate
    ```
 
-5. **Run API and Web together:**
+5. **Load the demo data (sample data)**
+   ```bash
+   pnpm seed
+   ```
+   This creates a ready-to-use demo account:
+
+   - **Email:** `demo@students.eui.edu.eg`
+   - **Password:** `StudyPass123!`
+   - **Data:**
+     - two courses (Software Engineering, Operating Systems) with indexed lecture files
+     - four upcoming deadlines
+     - a finished demo quiz with two attempts and weak topics
+     - four flashcards, three of them due today
+     - a connected Canvas status
+
+   The script is idempotent, so running it again does not duplicate data. Indexing the lecture files calls the embedding provider configured in `.env`.
+
+6. **Run the API and the web app**
    ```bash
    pnpm dev
    ```
-   *(If your shell exports `NODE_ENV=production`, unset it for Next.js dev mode: `env -u NODE_ENV pnpm dev`.)*
-
    - Web app: http://localhost:3000
-   - API docs: http://localhost:8000/docs
+   - API docs (Swagger): http://localhost:8000/docs
 
-## Running Full Stack in Docker
+   If your shell exports `NODE_ENV=production`, run `env -u NODE_ENV pnpm dev`.
 
-After completing step 2 (`.env` configuration):
+### Running without API keys
 
+Set `LLM_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake` in `.env`. The app then uses deterministic local responses and embeddings. Every screen works, but the AI output is placeholder text. The test suite always uses the fake providers.
+
+### Full stack in Docker
+
+After step 2:
 ```bash
 pnpm stack
 ```
 
 ## Feature Walkthrough
 
-1. **Register & Log In:** Open http://localhost:3000/register and create an account using an EUI email (e.g. `22-101100@students.eui.edu.eg`).
-2. **Create a Course:** Go to **Courses** (`/courses`) and add a course (e.g. `CSE 321 — Software Engineering`).
-3. **Upload Lecture Materials:** Open the course, upload a `.pdf` or `.pptx` lecture file, and wait a few seconds as its status progresses through `pending` → `extracting` → `embedding` → `indexed`.
-4. **Ask the AI Study Assistant:** Open **AI Assistant** (`/assistant`), select the course (and optionally a specific file), and ask a question grounded in your slides. Click `[S1]` citations to jump directly to the referenced PDF page or PPTX slide.
+Log in as the demo user, or register with any EUI email such as `22-101100@students.eui.edu.eg`.
+
+1. **Dashboard** (`/dashboard`): the summary cards, flashcards due today, the next 14 days of deadlines, weak topics with a "Practise" shortcut, and recent quiz scores.
+2. **Courses** (`/courses`): create a course and upload a `.pdf` or `.pptx`. Its status moves through `pending → extracting → embedding → indexed`.
+3. **AI Assistant** (`/assistant`): ask a question about a course or a single file. Click an `[S1]` citation to open the exact page or slide.
+4. **Quizzes** (`/quizzes`): generate a quiz from indexed material, answer it, and see the score, explanations and weak topics.
+5. **Flashcards** (`/flashcards`): generate cards and review them with Again / Hard / Good / Easy (SM-2 scheduling).
+6. **Summaries** (`/summaries`): generate a lecture summary and export it as Markdown.
+7. **Canvas** (`/canvas`): connect a Canvas personal access token and import courses, files and deadlines.
+8. **Settings** (`/settings`): change your name or password, disconnect Canvas, log out, or delete the account. Deleting the account asks for your password and removes all rows and stored files.
 
 ## Testing
 
-Ensure infrastructure services (`pnpm infra`) are running, then run the backend test suite (runs against an isolated `study_test` database):
+The tests run against a separate `study_test` database and a `materials-test` bucket, so development data is never touched. Infrastructure must be running:
 
 ```bash
-pnpm test
+pnpm infra
+pnpm test                                        # 73 tests
+uv run pytest apps/api/tests -v                  # verbose, one line per test case
+uv run pytest apps/api/tests/test_dashboard_and_account_api.py   # a single module
 ```
 
 ## Useful Commands
@@ -123,10 +143,18 @@ pnpm test
 | Command | Description |
 |---|---|
 | `pnpm infra` | Start Postgres and RustFS in Docker |
-| `pnpm migrate` | Apply Alembic database migrations |
+| `pnpm migrate` | Apply Alembic migrations |
+| `pnpm seed` | Create the demo account and sample data |
 | `pnpm api` | Run FastAPI with hot reload on port 8000 |
-| `pnpm web` | Run Next.js dev server on port 3000 |
-| `pnpm dev` | Run `api` and `web` concurrently |
-| `pnpm test` | Run pytest test suite against the `study_test` database |
-| `pnpm types` | Generate TypeScript API types from OpenAPI schema |
-| `pnpm stack` | Build and start all services via Docker Compose |
+| `pnpm web` | Run the Next.js dev server on port 3000 |
+| `pnpm dev` | Run `api` and `web` together |
+| `pnpm test` | Run the pytest suite against `study_test` |
+| `pnpm types` | Generate TypeScript API types from the OpenAPI schema (API must be running) |
+| `pnpm stack` | Build and start every service with Docker Compose |
+
+## Troubleshooting
+
+- **`connection refused` on port 5442 or 9010**: the infrastructure is not running. Run `pnpm infra` and check it with `docker compose ps`.
+- **A file stays in `failed`**: check that `EMBEDDING_API_KEY` is set, then press **Retry** on the material.
+- **"Daily limit reached, resets at midnight."**: the AI quota (`AI_DAILY_QUOTA`) resets at midnight Africa/Cairo time.
+- **Port already in use**: change `POSTGRES_PORT`, `RUSTFS_PORT` or `RUSTFS_CONSOLE_PORT` in `.env` and update `DATABASE_URL` / `S3_ENDPOINT` to match.
