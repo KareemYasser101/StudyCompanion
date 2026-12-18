@@ -261,3 +261,62 @@ async def test_summary_generate_caching_and_markdown_export(
     assert "Slides 1–2" in md
     assert "Third Normal Form (3NF)" in md
     assert "Range Scan with B+ Tree" in md
+
+
+async def test_summary_rejects_unindexed_foreign_and_over_quota(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from api.core.config import settings
+    from tests.fixtures import make_scanned_pdf_bytes
+
+    course_id, material_id = await _setup_indexed_pptx(
+        client, email="summary.errors@students.eui.edu.eg"
+    )
+
+    calls = 0
+
+    def _counting_chat_model(**_kwargs: object) -> FakeListChatModel:
+        nonlocal calls
+        calls += 1
+        return FakeListChatModel(responses=["{}"])
+
+    monkeypatch.setattr(llm, "get_chat_model", _counting_chat_model)
+
+    # A scanned PDF ends in "failed", so it cannot be summarised
+    scanned = await client.post(
+        "/materials",
+        data={"course_id": course_id},
+        files=[("files", ("scan.pdf", make_scanned_pdf_bytes(), "application/pdf"))],
+    )
+    failed_id = scanned.json()["results"][0]["material"]["id"]
+    not_indexed = await client.post("/summaries/generate", json={"material_id": failed_id})
+    assert not_indexed.status_code == 400
+    assert "finish indexing" in not_indexed.json()["detail"]
+
+    # Unknown summary id cannot be exported
+    missing = await client.get("/summaries/00000000-0000-0000-0000-000000000000/export")
+    assert missing.status_code == 404
+
+    # Daily quota used up -> 429 before the LLM is called
+    monkeypatch.setattr(settings, "ai_daily_quota", 0)
+    over_quota = await client.post("/summaries/generate", json={"material_id": material_id})
+    assert over_quota.status_code == 429
+    assert "daily limit reached" in over_quota.json()["detail"].lower()
+    assert calls == 0
+
+    # Another student cannot summarise this material
+    monkeypatch.setattr(settings, "ai_daily_quota", 50)
+    await client.post("/auth/logout")
+    await client.post(
+        "/auth/register",
+        json={
+            "full_name": "Other Student",
+            "email": "summary.other@students.eui.edu.eg",
+            "password": "Password123!",
+            "password_confirm": "Password123!",
+        },
+    )
+    foreign = await client.post("/summaries/generate", json={"material_id": material_id})
+    assert foreign.status_code == 404
+    assert calls == 0
