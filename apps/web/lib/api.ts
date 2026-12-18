@@ -553,3 +553,73 @@ export const summariesApi = {
   exportUrl: (summaryId: string) =>
     `/api/summaries/${encodeURIComponent(summaryId)}/export`,
 };
+
+// ---- P6: Dashboard & Account ----
+
+export interface DashboardDeadline {
+  id: string;
+  course_id: string;
+  course_name: string;
+  kind: string;
+  title: string;
+  due_at: string;
+}
+
+export interface DashboardData {
+  cards: {
+    flashcards_due_today: number;
+    average_quiz_score: number | null;
+    next_deadline: DashboardDeadline | null;
+    indexed_materials: number;
+  };
+  upcoming_deadlines: DashboardDeadline[];
+  due_today: {
+    flashcards: { course_id: string; course_name: string; due_count: number }[];
+    deadlines: DashboardDeadline[];
+  };
+  weak_topics: {
+    topic: string;
+    course_id: string;
+    course_name: string;
+    quiz_id: string;
+    material_ids: string[];
+  }[];
+  recent_quizzes: {
+    attempt_id: string;
+    quiz_id: string;
+    quiz_title: string;
+    course_id: string;
+    course_name: string;
+    score: number;
+    weak_topics: string[];
+    finished_at: string;
+  }[];
+}
+
+export interface SettingsData {
+  user: User;
+  canvas: CanvasStatus;
+}
+
+export const dashboardApi = {
+  get: () => apiFetch<DashboardData>("/dashboard", { method: "GET" }),
+};
+
+export const accountApi = {
+  get: () => apiFetch<SettingsData>("/settings", { method: "GET" }),
+  updateName: (full_name: string) =>
+    apiFetch<User>("/settings", {
+      method: "PUT",
+      body: JSON.stringify({ full_name }),
+    }),
+  changePassword: (current_password: string, new_password: string, new_password_confirm: string) =>
+    apiFetch<{ detail: string }>("/settings/password", {
+      method: "PUT",
+      body: JSON.stringify({ current_password, new_password, new_password_confirm }),
+    }),
+  deleteAccount: (password: string) =>
+    apiFetch<{ detail: string }>("/account", {
+      method: "DELETE",
+      body: JSON.stringify({ password }),
+    }),
+};

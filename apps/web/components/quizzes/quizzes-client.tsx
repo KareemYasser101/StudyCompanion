@@ -67,6 +67,7 @@ export function QuizzesClient({ initialQuizId }: { initialQuizId?: string }) {
   const searchParams = useSearchParams();
   const initialCourseParam = searchParams.get("course_id") ?? "";
   const initialMaterialParam = searchParams.get("material_id") ?? "";
+  const initialTitleParam = searchParams.get("title") ?? "";
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>(initialCourseParam);
@@ -77,7 +78,7 @@ export function QuizzesClient({ initialQuizId }: { initialQuizId?: string }) {
   const [numQuestions, setNumQuestions] = useState<number>(10);
   const [questionType, setQuestionType] = useState<"mixed" | "mcq" | "tf">("mixed");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
-  const [customTitle, setCustomTitle] = useState<string>("");
+  const [customTitle, setCustomTitle] = useState<string>(initialTitleParam);
 
   const [quota, setQuota] = useState<ChatQuota | null>(null);
   const [pastQuizzes, setPastQuizzes] = useState<QuizListItem[]>([]);

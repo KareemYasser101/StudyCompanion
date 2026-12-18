@@ -22,3 +22,15 @@ async def create(db: AsyncSession, *, full_name: str, email: str, password_hash:
     await db.commit()
     await db.refresh(user)
     return user
+
+
+async def save(db: AsyncSession, user: User) -> User:
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+async def delete(db: AsyncSession, user: User) -> None:
+    await db.delete(user)
+    await db.commit()
