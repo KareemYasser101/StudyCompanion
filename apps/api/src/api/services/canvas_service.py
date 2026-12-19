@@ -222,6 +222,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                     name=cname,
                     code=ccode,
                 )
+                course_id = course.id
 
                 # Assignments -> Deadlines
                 try:
@@ -235,7 +236,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                             continue
                         await deadline_repository.upsert_deadline(
                             db,
-                            course_id=course.id,
+                            course_id=course_id,
                             canvas_id=str(aid),
                             kind="assignment",
                             title=title,
@@ -261,7 +262,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                             continue
                         await deadline_repository.upsert_deadline(
                             db,
-                            course_id=course.id,
+                            course_id=course_id,
                             canvas_id=str(qid),
                             kind="quiz",
                             title=title,
@@ -307,7 +308,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                     )
 
                     existing = await material_repository.get_by_course_and_canvas_file_id(
-                        db, course.id, canvas_file_id
+                        db, course_id, canvas_file_id
                     )
                     if existing is not None and existing.status != "failed":
                         if (
@@ -342,7 +343,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                         continue
 
                     digest = hashlib.sha256(data).hexdigest()
-                    dup = await material_repository.get_by_course_and_sha256(db, course.id, digest)
+                    dup = await material_repository.get_by_course_and_sha256(db, course_id, digest)
                     if dup is not None:
                         if existing is not None and dup.id == existing.id:
                             if remote_updated_at is not None:
@@ -378,7 +379,7 @@ async def import_canvas(db: AsyncSession, user_id: uuid.UUID) -> None:
                                 db,
                                 material_id=material_id,
                                 user_id=user_id,
-                                course_id=course.id,
+                                course_id=course_id,
                                 source="canvas",
                                 filename=filename,
                                 mime=mime,
