@@ -55,8 +55,42 @@
     height: var(--stage-h);
     transform: translate(-50%, -50%) scale(1);
     transform-origin: center center;
-    background: var(--bg);
+    background: transparent;
     overflow: clip;
+    z-index: 1;
+  }
+
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.12;
+    transition: opacity 900ms var(--ease);
+  }
+
+  body.is-title #bg-canvas {
+    opacity: 1;
+  }
+
+  /* Slide wipe */
+  .wipe {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .wipe i {
+    background: var(--blue);
+    transform: scaleX(0);
+  }
+
+  .wipe i:nth-child(even) {
+    background: var(--mark);
   }
 
   /* Slides */
@@ -67,36 +101,14 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(32px);
-    transition: opacity 350ms var(--ease), transform 350ms var(--ease);
     visibility: hidden;
+    pointer-events: none;
   }
 
   .slide.is-active {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
     visibility: visible;
+    pointer-events: auto;
     z-index: 2;
-  }
-
-  .slide.is-prev { transform: translateX(-32px); }
-  .slide.is-next { transform: translateX(32px); }
-
-  /* Staggered entry */
-  .slide .enter {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 340ms var(--ease), transform 340ms var(--ease);
-    transition-delay: 0ms;
-  }
-
-  .slide.is-active .enter {
-    opacity: 1;
-    transform: translateY(0);
-    transition-delay: calc(var(--i, 0) * 65ms + 90ms);
   }
 
   /* Typography */
@@ -172,7 +184,7 @@
 
   .slide.is-active .hl::before {
     transform: scaleX(1);
-    transition-delay: 360ms;
+    transition-delay: 720ms;
   }
 
   .cite {
@@ -221,17 +233,20 @@
     left: 0;
     right: 0;
     top: -1px;
-    height: 3px;
-    background: transparent;
+    height: 4px;
+    display: flex;
+    gap: 3px;
   }
 
-  #progress-bar {
+  #progress-track i {
+    flex: 1;
     height: 100%;
-    width: 100%;
+    background: var(--border);
+    transition: background-color 260ms var(--ease);
+  }
+
+  #progress-track i.is-done {
     background: var(--blue);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 350ms var(--ease);
   }
 
   .footer-left {
@@ -333,13 +348,34 @@
     margin-bottom: 64px;
   }
 
+  .team-person-head,
+  .diagram-side-heading,
+  .fixed-title,
+  .retro-col h3 {
+    position: relative;
+    border-bottom: none;
+  }
+
+  .team-person-head::after,
+  .diagram-side-heading::after,
+  .fixed-title::after,
+  .retro-col h3::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--ink);
+    transform-origin: left center;
+  }
+
   .team-person-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     padding-bottom: 18px;
     margin-bottom: 24px;
-    border-bottom: 2px solid var(--ink);
   }
 
   .team-name {
@@ -410,7 +446,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 10px;
-    transition: border-color 300ms var(--ease), background-color 300ms var(--ease), opacity 340ms var(--ease), transform 340ms var(--ease);
+    transition: border-color 300ms var(--ease), background-color 300ms var(--ease);
   }
 
   .pipe-step.is-lit {
@@ -441,7 +477,8 @@
   /* Tables (shared clean editorial style) */
   table.clean {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     text-align: left;
   }
 
@@ -467,7 +504,7 @@
   table.problem td {
     font-size: 28px;
     padding: 26px 28px 26px 0;
-    transition: color 280ms var(--ease), opacity 340ms var(--ease), transform 340ms var(--ease);
+    transition: color 280ms var(--ease);
   }
 
   table.problem td:first-child {
@@ -485,8 +522,11 @@
   table.problem th:last-child,
   table.problem tr td:last-child {
     transition: background-color 280ms var(--ease), color 280ms var(--ease);
-    border-radius: 6px;
     padding-left: 12px;
+  }
+
+  table.problem tr td:last-child {
+    border-radius: 6px;
   }
 
   table.problem tr.is-pulse td:last-child {
@@ -495,113 +535,10 @@
   }
 
   /* Slide 5: Demo */
-  .demo-wrap {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 52px;
-    padding-bottom: 110px;
-  }
-
-  .demo-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 44px 48px;
-  }
-
-  .demo-step {
-    padding-top: 18px;
-    border-top: 2px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .demo-step.is-core {
-    border-top-color: var(--blue);
-  }
-
-  .demo-step-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .demo-num {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--blue);
-  }
-
-  .demo-dur {
-    font-size: 24px;
-    color: var(--muted);
-  }
-
-  .demo-name {
-    font-size: 30px;
-    font-weight: 600;
-    line-height: 1.25;
-  }
-
-  .time-bar-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .time-bar {
-    display: flex;
-    width: 100%;
-    height: 44px;
-    gap: 4px;
-  }
-
-  .time-seg {
-    height: 100%;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--ink);
-    background: hsl(214 32% 88%);
-    font-variant-numeric: tabular-nums;
-    transform-origin: left center;
-  }
-
-  .time-seg.alt { background: hsl(214 28% 81%); }
-  .time-seg.core { background: var(--blue); color: #fff; }
-
-  .time-bar-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 22px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .demo-footer-line {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
-  }
-
-  .demo-host {
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .demo-hint {
-    font-size: 22px;
-    color: var(--muted);
-  }
+  #demo .title-layout { grid-template-columns: 1fr 2fr; }
+  #demo .title-brand { font-size: 96px; margin: 0; }
+  #demo .title-frame { aspect-ratio: 16 / 9; }
+  #demo .title-frame img { width: 100%; left: 0; top: 0; }
 
   /* Slide 6: Scope timeline */
   .timeline-wrap {
@@ -628,6 +565,7 @@
     top: 14px;
     height: 2px;
     background: var(--border);
+    transform-origin: left center;
   }
 
   .phase {
@@ -670,29 +608,6 @@
     line-height: 1.38;
     color: var(--muted);
   }
-
-  /* Slide 7: Out of scope */
-  .out-wrap {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    padding-bottom: 230px;
-  }
-
-  .out-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 96px;
-    width: 100%;
-  }
-
-  .out-grid .plain-list li {
-    font-size: 29px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .out-grid .plain-list li:last-child { border-bottom: none; }
 
   /* Slide 8: FR */
   table.fr td {
@@ -795,7 +710,6 @@
     font-weight: 700;
     color: var(--ink);
     padding-bottom: 12px;
-    border-bottom: 2px solid var(--ink);
   }
 
   .step-list {
@@ -956,7 +870,7 @@
 
   .slide.is-active .cov-fill {
     transform: scaleX(var(--pct));
-    transition-delay: calc(var(--i, 0) * 60ms + 220ms);
+    transition-delay: calc(var(--i, 0) * 70ms + 320ms);
   }
 
   .cov-pct {
@@ -972,7 +886,6 @@
     font-weight: 700;
     padding-bottom: 14px;
     margin-bottom: 6px;
-    border-bottom: 2px solid var(--ink);
   }
 
   .fixed-list {
@@ -1019,19 +932,36 @@
   }
 
   table.trace tr.is-focus td {
-    background: var(--mark);
+    position: relative;
+    z-index: 0;
     color: var(--ink);
     font-weight: 600;
     padding-left: 10px;
   }
 
-  table.trace tr.is-focus td:first-child {
+  table.trace tr.is-focus td::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--mark);
+    z-index: -1;
+    transform-origin: left center;
+  }
+
+  table.trace tr.is-focus td:not(:last-child)::before {
+    right: -1px;
+  }
+
+  table.trace tr.is-focus td:first-child::before {
     border-radius: 4px 0 0 4px;
   }
 
   table.trace tr.is-focus td:last-child {
-    border-radius: 0 4px 4px 0;
     padding-right: 10px;
+  }
+
+  table.trace tr.is-focus td:last-child::before {
+    border-radius: 0 4px 4px 0;
   }
 
   table.trace tr.is-focus td.tc {
@@ -1059,7 +989,6 @@
     font-weight: 700;
     padding-bottom: 18px;
     margin-bottom: 8px;
-    border-bottom: 2px solid var(--ink);
   }
 
   .retro-col .plain-list li {
@@ -1278,20 +1207,143 @@
     cursor: default;
   }
 
+  /* Motion */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes up { from { opacity: 0; transform: translateY(40px); } }
+    @keyframes up-big { from { opacity: 0; transform: translateY(64px) scale(0.96); } }
+    @keyframes gx { from { transform: scaleX(0); } }
+    @keyframes pop { from { opacity: 0; transform: scale(0); } }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes flip { from { opacity: 0; transform: perspective(960px) rotateY(-80deg); } }
+
+    .slide.is-active .enter {
+      animation: up 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.12s + 0.1s) both;
+    }
+
+    /* Team */
+    #team.is-active .team-person-head {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.18s + 0.18s) both;
+    }
+    #team.is-active .team-person-head::after {
+      animation: gx 0.65s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.18s + 0.24s) both;
+    }
+    #team.is-active .plain-list li {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.18s + var(--i, 0) * 0.1s + 0.3s) both;
+    }
+
+    /* Idea */
+    #idea.is-active .pipe-step {
+      animation: flip 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.22s + 0.35s) both;
+    }
+    #idea.is-active .flow-arrow {
+      animation: pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.22s + 0.56s) both;
+    }
+
+    /* Tables: problem, fr, nfr */
+    #problem.is-active thead tr,
+    #fr.is-active thead tr,
+    #nfr.is-active thead tr,
+    #trace.is-active thead tr {
+      animation: fade 0.45s 0.18s both;
+    }
+    #problem.is-active tbody tr {
+      animation: up 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.11s + 0.24s) both;
+    }
+    #fr.is-active tbody tr {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.085s + 0.22s) both;
+    }
+    #nfr.is-active tbody tr {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.095s + 0.22s) both;
+    }
+
+    /* Scope */
+    #scope.is-active .timeline::before {
+      animation: gx 1.2s cubic-bezier(0.7, 0, 0.2, 1) 0.25s both;
+    }
+    #scope.is-active .phase::before {
+      animation: pop 0.36s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.14s + 0.32s) both;
+    }
+    #scope.is-active .phase > * {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.14s + 0.4s) both;
+    }
+
+    /* Diagrams */
+    .slide.is-active .diagram-frame {
+      animation: up 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+    }
+    .slide.is-active .diagram-caption {
+      animation: fade 0.5s 0.5s both;
+    }
+    .slide.is-active .diagram-side-heading {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+    }
+    .slide.is-active .diagram-side-heading::after {
+      animation: gx 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+    }
+    .slide.is-active .step-list li {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.09s + 0.38s) both;
+    }
+    .slide.is-active .side-facts li {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.11s + 0.32s) both;
+    }
+
+    /* Tests */
+    #tests.is-active .fixed-title {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+    }
+    #tests.is-active .fixed-title::after {
+      animation: gx 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+    }
+    #tests.is-active .fixed-list li {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.09s + 0.5s) both;
+    }
+
+    /* Traceability */
+    #trace.is-active tbody tr {
+      animation: up 0.48s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.06s + var(--i, 0) * 0.045s + 0.18s) both;
+    }
+    #trace.is-active tr.is-focus td:nth-child(1)::before {
+      animation: gx 0.3s linear 1.15s both;
+    }
+    #trace.is-active tr.is-focus td:nth-child(2)::before {
+      animation: gx 0.12s linear 1.45s both;
+    }
+    #trace.is-active tr.is-focus td:nth-child(3)::before {
+      animation: gx 0.14s linear 1.57s both;
+    }
+
+    /* Retrospective */
+    #retro.is-active .retro-col h3 {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.16s + 0.18s) both;
+    }
+    #retro.is-active .retro-col h3::after {
+      animation: gx 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.16s + 0.2s) both;
+    }
+    #retro.is-active .retro-col li {
+      animation: up 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--c, 0) * 0.16s + var(--i, 0) * 0.09s + 0.32s) both;
+    }
+
+    /* Close */
+    #close.is-active .close-big {
+      animation: up-big 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    }
+  }
+
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .slide, .slide .enter, .hl::before, .cov-fill, .pipe-step, .step-list li,
-    table.problem td, #progress-bar, #toast {
+    .wipe { display: none !important; }
+    #bg-canvas, .hl::before, .cov-fill, .pipe-step, .step-list li,
+    table.problem td, #progress-track i, #toast {
       transition: none !important;
       animation: none !important;
     }
-    .slide.is-active .enter { opacity: 1 !important; transform: none !important; }
     .slide.is-active .hl::before { transform: scaleX(1) !important; }
     .slide.is-active .cov-fill { transform: scaleX(var(--pct)) !important; }
   }
 </style>
 </head>
 <body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
 <main id="stage" aria-label="StudyCompanion final discussion presentation">
 
   <!-- 1. Title -->
@@ -1322,27 +1374,27 @@
     </div>
     <div class="team-wrap">
       <div class="team-cols">
-        <div class="enter" style="--i:1">
+        <div style="--c:0">
           <div class="team-person-head">
             <span class="team-name">Kareem Yasser</span>
             <span class="team-id">22-101124</span>
           </div>
           <ul class="plain-list">
-            <li>Foundation and login (P0)</li>
-            <li>Courses and materials (P1)</li>
-            <li>Canvas integration (P5)</li>
-            <li>Dashboard and account (P6)</li>
+            <li style="--i:0">Foundation and login (P0)</li>
+            <li style="--i:1">Courses and materials (P1)</li>
+            <li style="--i:2">Canvas integration (P5)</li>
+            <li style="--i:3">Dashboard and account (P6)</li>
           </ul>
         </div>
-        <div class="enter" style="--i:2">
+        <div style="--c:1">
           <div class="team-person-head">
             <span class="team-name">Fares Abdelwahid</span>
             <span class="team-id">22-101100</span>
           </div>
           <ul class="plain-list">
-            <li>AI study assistant (P2)</li>
-            <li>Practice quizzes (P3)</li>
-            <li>Flashcards and summaries (P4)</li>
+            <li style="--i:0">AI study assistant (P2)</li>
+            <li style="--i:1">Practice quizzes (P3)</li>
+            <li style="--i:2">Flashcards and summaries (P4)</li>
           </ul>
         </div>
       </div>
@@ -1361,18 +1413,18 @@
         A web app that turns an EUI student's lecture files into<br>
         <span class="hl">answers, quizzes, flashcards and summaries</span>.
       </p>
-      <div class="flow enter" style="--i:2" aria-label="StudyCompanion workflow">
-        <div class="pipe-step" data-seq-step>
+      <div class="flow" aria-label="StudyCompanion workflow">
+        <div class="pipe-step" data-seq-step style="--i:0">
           <strong>Your PDF and PowerPoint lectures</strong>
           <span>(Upload or Canvas)</span>
         </div>
-        <div class="flow-arrow" aria-hidden="true">→</div>
-        <div class="pipe-step" data-seq-step>
+        <div class="flow-arrow" aria-hidden="true" style="--i:0">→</div>
+        <div class="pipe-step" data-seq-step style="--i:1">
           <strong>StudyCompanion</strong>
           <span>(reads, splits and indexes them)</span>
         </div>
-        <div class="flow-arrow" aria-hidden="true">→</div>
-        <div class="pipe-step" data-seq-step>
+        <div class="flow-arrow" aria-hidden="true" style="--i:1">→</div>
+        <div class="pipe-step" data-seq-step style="--i:2">
           <strong>Ask · Quiz · Review · Summarise</strong>
           <span>(each linked to its source page or slide)</span>
         </div>
@@ -1386,7 +1438,7 @@
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Problem and <span class="hl">solution</span></h2>
     </div>
-    <table class="clean problem enter" style="--i:1">
+    <table class="clean problem">
       <thead>
         <tr>
           <th scope="col">Problem</th>
@@ -1394,92 +1446,37 @@
         </tr>
       </thead>
       <tbody>
-        <tr data-seq-step>
+        <tr data-seq-step style="--i:0">
           <td>AI answers can't be checked</td>
           <td>Answers cite the lecture; <span class="cite cite-inline">[S1]</span> opens the exact page or slide</td>
         </tr>
-        <tr data-seq-step>
+        <tr data-seq-step style="--i:1">
           <td>Chatbots answer even when they shouldn't</td>
           <td>"I couldn't find this in your materials"</td>
         </tr>
-        <tr data-seq-step>
+        <tr data-seq-step style="--i:2">
           <td>Students don't know what they're weak at</td>
           <td>Quizzes mark topics under 60% as weak</td>
         </tr>
-        <tr data-seq-step>
+        <tr data-seq-step style="--i:3">
           <td>Revision is forgotten or crammed</td>
-          <td>SM-2 schedules each flashcard's next review</td>
+          <td>A spaced-repetition algorithm times each review</td>
         </tr>
-        <tr data-seq-step>
+        <tr data-seq-step style="--i:4">
           <td>Files and deadlines are scattered</td>
           <td>Canvas sync brings courses, files and deadlines together</td>
         </tr>
       </tbody>
     </table>
-    <aside class="notes" hidden>Before an exam, lectures are spread over Canvas and downloads. A general chatbot can answer, but it doesn't know what your professor taught and you can't check its source. Rereading slides also doesn't tell you what you're weak at. So answers here carry a source like S1 that opens the exact slide. If your files don't cover the question, the app says so. Quizzes mark any topic under 60 percent as weak, SM-2 decides when each flashcard comes back, and Canvas brings in courses, files and deadlines.</aside>
+    <aside class="notes" hidden>Before an exam, lectures are spread over Canvas and downloads. A general chatbot can answer, but it doesn't know what your professor taught and you can't check its source. Rereading slides also doesn't tell you what you're weak at. So answers here carry a source like S1 that opens the exact slide. If your files don't cover the question, the app says so. Quizzes mark any topic under 60 percent as weak, a spaced-repetition algorithm decides when each flashcard comes back, and Canvas brings in courses, files and deadlines.</aside>
   </section>
 
   <!-- 5. Live demo -->
   <section class="slide" id="demo" data-title="Live demo" data-section="Live demo" data-speaker="Both" data-secs="260">
-    <div class="slide-head enter" style="--i:0">
-      <h2 class="slide-title">Live demo</h2>
-    </div>
-    <div class="demo-wrap">
-      <div class="demo-grid enter" style="--i:1">
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">1</span><span class="demo-dur">0:25</span></div>
-          <div class="demo-name">Dashboard</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">2</span><span class="demo-dur">0:45</span></div>
-          <div class="demo-name">Upload a lecture</div>
-        </div>
-        <div class="demo-step is-core">
-          <div class="demo-step-top"><span class="demo-num">3</span><span class="demo-dur">1:05</span></div>
-          <div class="demo-name">AI Assistant</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">4</span><span class="demo-dur">0:45</span></div>
-          <div class="demo-name">Quiz</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">5</span><span class="demo-dur">0:25</span></div>
-          <div class="demo-name">Flashcards</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">6</span><span class="demo-dur">0:20</span></div>
-          <div class="demo-name">Summary</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">7</span><span class="demo-dur">0:20</span></div>
-          <div class="demo-name">Canvas status</div>
-        </div>
-        <div class="demo-step">
-          <div class="demo-step-top"><span class="demo-num">8</span><span class="demo-dur">0:15</span></div>
-          <div class="demo-name">Settings</div>
-        </div>
-      </div>
-
-      <div class="time-bar-wrap enter" style="--i:2">
-        <div class="time-bar" aria-label="Proportional demo timeline totaling 4 minutes 20 seconds">
-          <div class="time-seg" style="flex: 25">1</div>
-          <div class="time-seg alt" style="flex: 45">2</div>
-          <div class="time-seg core" style="flex: 65">3</div>
-          <div class="time-seg alt" style="flex: 45">4</div>
-          <div class="time-seg" style="flex: 25">5</div>
-          <div class="time-seg alt" style="flex: 20">6</div>
-          <div class="time-seg" style="flex: 20">7</div>
-          <div class="time-seg alt" style="flex: 15">8</div>
-        </div>
-        <div class="time-bar-labels">
-          <span>0:00</span>
-          <span>4:20 total</span>
-        </div>
-      </div>
-
-      <div class="demo-footer-line enter" style="--i:3">
-        <span class="demo-host">localhost:3000</span>
-        <span class="demo-hint">B: backup screenshots</span>
+    <div class="title-layout">
+      <h2 class="title-brand enter" style="--i:0">Live <span class="hl">demo</span></h2>
+      <div class="title-frame enter" style="--i:1">
+        <img src="assets/dashboard.png" alt="StudyCompanion dashboard">
       </div>
     </div>
     <aside class="notes" hidden>
@@ -1505,43 +1502,43 @@
       <h2 class="slide-title">Scope: eight phases, all delivered</h2>
     </div>
     <div class="timeline-wrap">
-      <div class="timeline enter" style="--i:1">
-        <div class="phase">
+      <div class="timeline">
+        <div class="phase" style="--i:0">
           <span class="phase-code">P0</span>
           <div class="phase-title">Foundation &amp; Auth</div>
           <div class="phase-desc">EUI login, database, Docker</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:1">
           <span class="phase-code">P1</span>
           <div class="phase-title">Courses &amp; Materials</div>
           <div class="phase-desc">Upload, extract, index</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:2">
           <span class="phase-code">P2</span>
           <div class="phase-title">AI Study Assistant</div>
           <div class="phase-desc">Cited answers</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:3">
           <span class="phase-code">P3</span>
           <div class="phase-title">Practice Quizzes</div>
           <div class="phase-desc">Grading and weak topics</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:4">
           <span class="phase-code">P4</span>
           <div class="phase-title">Flashcards &amp; Summaries</div>
           <div class="phase-desc">SM-2 and Markdown export</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:5">
           <span class="phase-code">P5</span>
           <div class="phase-title">Canvas Integration</div>
           <div class="phase-desc">Courses, files, deadlines</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:6">
           <span class="phase-code">P6</span>
           <div class="phase-title">Dashboard &amp; Account</div>
           <div class="phase-desc">Study overview, settings</div>
         </div>
-        <div class="phase">
+        <div class="phase" style="--i:7">
           <span class="phase-code">P7</span>
           <div class="phase-title">Hardening &amp; Demo</div>
           <div class="phase-desc">Tests, seed data, docs</div>
@@ -1551,37 +1548,13 @@
     <aside class="notes" hidden>We built it in eight phases, P0 to P7. Foundation and login came first, then courses and uploads, because everything else needs indexed files. Then the assistant, quizzes, flashcards and summaries, Canvas, the dashboard, and finally hardening. All eight are in the final version.</aside>
   </section>
 
-  <!-- 7. Out of scope -->
-  <section class="slide" id="out" data-title="Out of scope" data-section="Scope" data-speaker="Kareem" data-secs="25">
-    <div class="slide-head enter" style="--i:0">
-      <h2 class="slide-title">Out of scope</h2>
-    </div>
-    <div class="out-wrap">
-      <div class="out-grid">
-        <ul class="plain-list enter" style="--i:1">
-          <li>Instructor, TA or admin accounts</li>
-          <li>Writing anything back to Canvas</li>
-          <li>Scanned files (no OCR)</li>
-          <li>File types other than PDF and PPTX, or over 50 MB</li>
-        </ul>
-        <ul class="plain-list enter" style="--i:2">
-          <li>Native mobile app</li>
-          <li>Public deployment (runs locally)</li>
-          <li>Languages other than English in the interface</li>
-          <li>Saved chat history</li>
-        </ul>
-      </div>
-    </div>
-    <aside class="notes" hidden>We also set limits. The only user is the student. Canvas is read-only. We take PDF and PowerPoint with real text, so no scanned pages. It runs locally, in English, and chats aren't stored.</aside>
-  </section>
-
-  <!-- 8. Functional requirements -->
+  <!-- 7. Functional requirements -->
   <section class="slide" id="fr" data-title="Functional requirements" data-section="Requirements" data-speaker="Kareem" data-secs="60">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Functional requirements</h2>
       <p class="slide-sub">26 requirements</p>
     </div>
-    <table class="clean fr enter" style="--i:1">
+    <table class="clean fr">
       <thead>
         <tr>
           <th scope="col">Group</th>
@@ -1590,26 +1563,26 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td class="fr-group">Accounts</td><td class="fr-ids">FR-01–05</td><td class="fr-desc">EUI email only, login, profile, delete account</td></tr>
-        <tr><td class="fr-group">Canvas</td><td class="fr-ids">FR-06–10</td><td class="fr-desc">Personal token, import courses, files and deadlines</td></tr>
-        <tr><td class="fr-group">Dashboard, courses, materials</td><td class="fr-ids">FR-11–15</td><td class="fr-desc">Study overview; PDF and PPTX up to 50 MB; processing status and retry</td></tr>
-        <tr><td class="fr-group">AI assistant</td><td class="fr-ids">FR-16–17</td><td class="fr-desc">Answers from indexed files, with citations</td></tr>
-        <tr><td class="fr-group">Quizzes</td><td class="fr-ids">FR-18–20</td><td class="fr-desc">5–20 questions, graded on the server, weak topics under 60%</td></tr>
-        <tr><td class="fr-group">Flashcards</td><td class="fr-ids">FR-21–23</td><td class="fr-desc">5–30 cards, Again / Hard / Good / Easy, SM-2</td></tr>
-        <tr><td class="fr-group">Summaries</td><td class="fr-ids">FR-24–25</td><td class="fr-desc">Saved per file, Markdown export</td></tr>
-        <tr><td class="fr-group">AI quota</td><td class="fr-ids">FR-26</td><td class="fr-desc">50 requests a day, resets at midnight Cairo time</td></tr>
+        <tr style="--i:0"><td class="fr-group">Accounts</td><td class="fr-ids">FR-01–05</td><td class="fr-desc">EUI email only, login, profile, delete account</td></tr>
+        <tr style="--i:1"><td class="fr-group">Canvas</td><td class="fr-ids">FR-06–10</td><td class="fr-desc">Personal token, import courses, files and deadlines</td></tr>
+        <tr style="--i:2"><td class="fr-group">Dashboard, courses, materials</td><td class="fr-ids">FR-11–15</td><td class="fr-desc">Study overview; PDF and PPTX up to 50 MB; processing status and retry</td></tr>
+        <tr style="--i:3"><td class="fr-group">AI assistant</td><td class="fr-ids">FR-16–17</td><td class="fr-desc">Answers from indexed files, with citations</td></tr>
+        <tr style="--i:4"><td class="fr-group">Quizzes</td><td class="fr-ids">FR-18–20</td><td class="fr-desc">5–20 questions, graded on the server, weak topics under 60%</td></tr>
+        <tr style="--i:5"><td class="fr-group">Flashcards</td><td class="fr-ids">FR-21–23</td><td class="fr-desc">5–30 cards, Again / Hard / Good / Easy, SM-2</td></tr>
+        <tr style="--i:6"><td class="fr-group">Summaries</td><td class="fr-ids">FR-24–25</td><td class="fr-desc">Saved per file, Markdown export</td></tr>
+        <tr style="--i:7"><td class="fr-group">AI quota</td><td class="fr-ids">FR-26</td><td class="fr-desc">50 requests a day, resets at midnight Cairo time</td></tr>
       </tbody>
     </table>
     <aside class="notes" hidden>There are 26 functional requirements in seven groups. Accounts accept EUI emails only. Canvas connects with a personal token and imports courses, files and deadlines. Materials covers upload, processing and the dashboard. The assistant answers from indexed files with citations. Quizzes have 5 to 20 questions, and the correct answers stay on the server until you submit. Flashcards use four ratings to set the next review. Summaries are saved, so reopening one costs nothing. Every student gets 50 AI requests a day.</aside>
   </section>
 
-  <!-- 9. Non-functional requirements -->
+  <!-- 8. Non-functional requirements -->
   <section class="slide" id="nfr" data-title="Non-functional requirements" data-section="Requirements" data-speaker="Kareem" data-secs="50">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Non-functional requirements</h2>
       <p class="slide-sub">21 requirements; these are the ones the code enforces</p>
     </div>
-    <table class="clean nfr enter" style="--i:1">
+    <table class="clean nfr">
       <thead>
         <tr>
           <th scope="col">Quality</th>
@@ -1617,24 +1590,24 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Security</td><td>bcrypt (cost 12), Fernet-encrypted Canvas token, HTTP-only 24-hour session</td></tr>
-        <tr><td>Isolation</td><td>Queries filter by user; another student's data returns 404</td></tr>
-        <tr><td>Reliability</td><td>Stuck files are reprocessed after a restart; Canvas calls back off and retry</td></tr>
-        <tr><td>Performance</td><td>Background processing, HNSW vector index, saved summaries</td></tr>
-        <tr><td>Maintainability</td><td>Routers, services, repositories; 88% coverage</td></tr>
-        <tr><td>Usability</td><td>Clear errors, processing status, keyboard flashcards</td></tr>
+        <tr style="--i:0"><td>Security</td><td>bcrypt (cost 12), Fernet-encrypted Canvas token, HTTP-only 24-hour session</td></tr>
+        <tr style="--i:1"><td>Isolation</td><td>Queries filter by user; another student's data returns 404</td></tr>
+        <tr style="--i:2"><td>Reliability</td><td>Stuck files are reprocessed after a restart; Canvas calls back off and retry</td></tr>
+        <tr style="--i:3"><td>Performance</td><td>Background processing, HNSW vector index, saved summaries</td></tr>
+        <tr style="--i:4"><td>Maintainability</td><td>Routers, services, repositories; 88% coverage</td></tr>
+        <tr style="--i:5"><td>Usability</td><td>Clear errors, processing status, keyboard flashcards</td></tr>
       </tbody>
     </table>
-    <p class="footnote enter" style="--i:2">Response-time and usability targets are defined in Deliverable 5 but have not been load-tested or user-tested.</p>
+    <p class="footnote enter" style="--i:6">Response-time and usability targets are defined in Deliverable 5 but have not been load-tested or user-tested.</p>
     <aside class="notes" hidden>There are 21, and I'll pick what the code enforces. Security: bcrypt passwords, encrypted Canvas tokens, HTTP-only cookies. Isolation: asking for another student's file returns 404. Reliability: if the server restarts during processing, stuck files are picked up again. Maintainability: clear layers and 88 percent test coverage. Our response-time numbers are targets; we haven't load-tested them.</aside>
   </section>
 
-  <!-- 10. Block diagram -->
+  <!-- 9. Block diagram -->
   <section class="slide" id="block" data-title="Block diagram" data-section="Design" data-speaker="Kareem" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Block diagram</h2>
     </div>
-    <div class="diagram-solo enter" style="--i:1">
+    <div class="diagram-solo">
       <div class="diagram-frame">
         <img class="zoomable" src="assets/fig-2-1-block.png" alt="Block diagram showing Next.js web frontend, FastAPI backend API server with background jobs, PostgreSQL with pgvector, RustFS object storage, Canvas LMS, and LLM and embedding provider">
       </div>
@@ -1646,12 +1619,12 @@
     <aside class="notes" hidden>The browser talks to Next.js, Next.js talks to FastAPI. FastAPI uses PostgreSQL and object storage, and calls two kinds of outside service: Canvas and the AI providers.</aside>
   </section>
 
-  <!-- 11. Architecture -->
+  <!-- 10. Architecture -->
   <section class="slide" id="architecture" data-title="Architecture" data-section="Design" data-speaker="Kareem" data-secs="45">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Architecture</h2>
     </div>
-    <div class="diagram-split enter" style="--i:1">
+    <div class="diagram-split">
       <div class="diagram-solo">
         <div class="diagram-frame">
           <img class="zoomable" src="assets/fig-6-1-architecture.png" alt="Layered architecture diagram showing routers, services, repositories, integrations, PostgreSQL, RustFS, Canvas LMS, and AI providers">
@@ -1664,24 +1637,24 @@
       <div class="diagram-side">
         <h3 class="diagram-side-heading">One question, six steps</h3>
         <ol class="step-list">
-          <li data-seq-step><span class="step-num">1</span><span>Check session and quota</span></li>
-          <li data-seq-step><span class="step-num">2</span><span>Search the student's chunks</span></li>
-          <li data-seq-step><span class="step-num">3</span><span>Build a prompt from the matches</span></li>
-          <li data-seq-step><span class="step-num">4</span><span>Call the model</span></li>
-          <li data-seq-step><span class="step-num">5</span><span>Return answer and sources, count quota</span></li>
-          <li data-seq-step><span class="step-num">6</span><span>Open the cited page or slide</span></li>
+          <li data-seq-step style="--i:0"><span class="step-num">1</span><span>Check session and quota</span></li>
+          <li data-seq-step style="--i:1"><span class="step-num">2</span><span>Search the student's chunks</span></li>
+          <li data-seq-step style="--i:2"><span class="step-num">3</span><span>Build a prompt from the matches</span></li>
+          <li data-seq-step style="--i:3"><span class="step-num">4</span><span>Call the model</span></li>
+          <li data-seq-step style="--i:4"><span class="step-num">5</span><span>Return answer and sources, count quota</span></li>
+          <li data-seq-step style="--i:5"><span class="step-num">6</span><span>Open the cited page or slide</span></li>
         </ol>
       </div>
     </div>
     <aside class="notes" hidden>Inside the backend, routers handle HTTP, services hold the rules, and repositories and integrations reach the database and outside APIs. Follow one question: we check the session and quota, search the student's own chunks with pgvector, build a prompt from the matches only, call the model, then return the answer with its sources.</aside>
   </section>
 
-  <!-- 12. Use cases -->
+  <!-- 11. Use cases -->
   <section class="slide" id="usecases" data-title="Use cases" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Use cases</h2>
     </div>
-    <div class="diagram-split diagram-split-wide enter" style="--i:1">
+    <div class="diagram-split diagram-split-wide">
       <div class="diagram-solo">
         <div class="diagram-frame">
           <img class="zoomable" src="assets/fig-5-1-use-case.png" alt="UML use case diagram with 18 use cases for the Student actor and supporting Canvas LMS and AI provider actors">
@@ -1693,22 +1666,22 @@
       </div>
       <div class="diagram-side">
         <ul class="side-facts">
-          <li><strong>18 use cases</strong></li>
-          <li>Main actor: Student</li>
-          <li>Supporting: Canvas LMS, LLM and embedding provider</li>
-          <li>Shared steps: process material (UC-07), retrieve content (UC-10)</li>
+          <li style="--i:0"><strong>18 use cases</strong></li>
+          <li style="--i:1">Main actor: Student</li>
+          <li style="--i:2">Supporting: Canvas LMS, LLM and embedding provider</li>
+          <li style="--i:3">Shared steps: process material (UC-07), retrieve content (UC-10)</li>
         </ul>
       </div>
     </div>
     <aside class="notes" hidden>18 use cases, with the student as the main actor and Canvas and the AI provider as supporting actors. Processing a file and retrieving content are shared, so other use cases include them.</aside>
   </section>
 
-  <!-- 13. Sequence diagram -->
+  <!-- 12. Sequence diagram -->
   <section class="slide" id="sequences" data-title="Sequence diagram" data-section="Design" data-speaker="Fares" data-secs="45">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Sequence diagram</h2>
     </div>
-    <div class="diagram-split diagram-split-wide enter" style="--i:1">
+    <div class="diagram-split diagram-split-wide">
       <div class="diagram-solo">
         <div class="diagram-frame">
           <img class="zoomable" src="assets/fig-5-2-sequence.png" alt="General sequence diagram in three stages: sign-in and indexing, cited AI answers, and study tools">
@@ -1721,21 +1694,21 @@
       <div class="diagram-side">
         <h3 class="diagram-side-heading">Three stages</h3>
         <ol class="step-list">
-          <li data-seq-step><span class="step-num">1</span><span>Sign in, add files, index them</span></li>
-          <li data-seq-step><span class="step-num">2</span><span>Ask a question, get a cited answer or "not found"</span></li>
-          <li data-seq-step><span class="step-num">3</span><span>Generate quizzes, flashcards and summaries</span></li>
+          <li data-seq-step style="--i:0"><span class="step-num">1</span><span>Sign in, add files, index them</span></li>
+          <li data-seq-step style="--i:1"><span class="step-num">2</span><span>Ask a question, get a cited answer or "not found"</span></li>
+          <li data-seq-step style="--i:2"><span class="step-num">3</span><span>Generate quizzes, flashcards and summaries</span></li>
         </ol>
       </div>
     </div>
     <aside class="notes" hidden>This one diagram covers the whole system in three stages. First, the student signs in and adds files from Canvas or by upload, and a background job splits and indexes them. Second, the student asks a question. Look at the alternative here: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. Third, quizzes, flashcards and summaries are generated from the same indexed chunks, validated, then saved.</aside>
   </section>
 
-  <!-- 14. ERD -->
+  <!-- 13. ERD -->
   <section class="slide" id="erd" data-title="Database (ERD)" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Database: 13 tables</h2>
     </div>
-    <div class="diagram-split diagram-split-wide enter" style="--i:1">
+    <div class="diagram-split diagram-split-wide">
       <div class="diagram-solo">
         <div class="diagram-frame">
           <img class="zoomable" src="assets/fig-6-2-erd.png" alt="Entity-relationship diagram of the 13 PostgreSQL and pgvector tables in StudyCompanion">
@@ -1747,20 +1720,20 @@
       </div>
       <div class="diagram-side">
         <ul class="side-facts">
-          <li>Text chunks and their vectors sit in the same database</li>
-          <li>Deleting a user deletes everything they own</li>
+          <li style="--i:0">Text chunks and their vectors sit in the same database</li>
+          <li style="--i:1">Deleting a user deletes everything they own</li>
         </ul>
       </div>
     </div>
     <aside class="notes" hidden>13 tables. Text chunks sit next to their vectors in PostgreSQL, so we don't need a separate vector database. Deleting a user cascades to everything they own.</aside>
   </section>
 
-  <!-- 15. Class diagram -->
+  <!-- 14. Class diagram -->
   <section class="slide" id="classes" data-title="Class diagram" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Class diagram</h2>
     </div>
-    <div class="diagram-split diagram-split-wide enter" style="--i:1">
+    <div class="diagram-split diagram-split-wide">
       <div class="diagram-solo">
         <div class="diagram-frame">
           <img class="zoomable" src="assets/fig-6-3-class.png" alt="UML class diagram with domain entities on top and services and integrations below">
@@ -1772,15 +1745,15 @@
       </div>
       <div class="diagram-side">
         <ul class="side-facts">
-          <li>Entities on top, services below</li>
-          <li>The AI provider sits behind one integration</li>
+          <li style="--i:0">Entities on top, services below</li>
+          <li style="--i:1">The AI provider sits behind one integration</li>
         </ul>
       </div>
     </div>
     <aside class="notes" hidden>The same entities as classes, with the service layer below. Services depend on integrations, so changing the AI provider doesn't touch the rest.</aside>
   </section>
 
-  <!-- 16. Test results -->
+  <!-- 15. Test results -->
   <section class="slide" id="tests" data-title="Test results" data-section="Verification" data-speaker="Kareem" data-secs="45">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Test results</h2>
@@ -1796,7 +1769,7 @@
       </div>
       <div class="metric">
         <span class="metric-val blue" data-count="88" data-suffix="%">88%</span>
-        <span class="metric-label">coverage</span>
+        <span class="metric-label">of backend code lines run by the tests<br>(2,807 of 3,203)</span>
       </div>
     </div>
     <div class="tests-body">
@@ -1809,92 +1782,92 @@
         <div class="cov-row"><span class="cov-name">Services</span><div class="cov-track"><div class="cov-fill" style="--pct:0.819; --i:5"></div></div><span class="cov-pct">81.9%</span></div>
         <div class="cov-row"><span class="cov-name">Integrations</span><div class="cov-track"><div class="cov-fill" style="--pct:0.805; --i:6"></div></div><span class="cov-pct">80.5%</span></div>
       </div>
-      <div class="enter" style="--i:3">
+      <div>
         <h3 class="fixed-title">Fixed along the way</h3>
         <ul class="fixed-list">
-          <li>Demo seed crash</li>
-          <li>Coverage under-counted (71% → 88%)</li>
-          <li>Frontend button build error</li>
-          <li>Missing summary failure test</li>
+          <li style="--i:0">Demo seed crash</li>
+          <li style="--i:1">Coverage under-counted (71% → 88%)</li>
+          <li style="--i:2">Frontend button build error</li>
+          <li style="--i:3">Missing summary failure test</li>
         </ul>
       </div>
     </div>
     <p class="footnote enter" style="--i:4">pytest against a real PostgreSQL test database, with fake AI providers. Browser UI checked by hand.</p>
-    <aside class="notes" hidden>73 automated tests, all passing, in about 20 seconds. They run against a real PostgreSQL test database, with fake AI providers so results are repeatable. Coverage is 88 percent. Testing found real problems: a seed script crash, coverage being under-counted, a frontend build error and a missing summary failure test. All four are fixed. The suite doesn't drive the browser; we checked the screens by hand.</aside>
+    <aside class="notes" hidden>73 automated tests, all passing, in about 20 seconds. They run against a real PostgreSQL test database, with fake AI providers so results are repeatable. The tests ran 2,807 of the 3,203 executable lines in our backend, which is 88 percent. 100 percent would mean every backend line ran. The web frontend isn't counted. Testing found real problems: a seed script crash, coverage being under-counted, a frontend build error and a missing summary failure test. All four are fixed. The suite doesn't drive the browser; we checked the screens by hand.</aside>
   </section>
 
-  <!-- 17. Traceability -->
+  <!-- 16. Traceability -->
   <section class="slide" id="trace" data-title="Traceability" data-section="Verification" data-speaker="Kareem" data-secs="30">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Every use case has a success and an exception test</h2>
     </div>
-    <div class="trace-grid enter" style="--i:1">
-      <table class="clean trace">
+    <div class="trace-grid">
+      <table class="clean trace" style="--c:0">
         <thead>
           <tr><th scope="col">Use case</th><th scope="col">Success</th><th scope="col">Exception</th></tr>
         </thead>
         <tbody>
-          <tr><td class="uc-name">UC-01 Register Account</td><td class="tc">TC-01</td><td class="tc">TC-02</td></tr>
-          <tr><td class="uc-name">UC-02 Log In</td><td class="tc">TC-03</td><td class="tc">TC-04</td></tr>
-          <tr><td class="uc-name">UC-03 Connect Canvas</td><td class="tc">TC-05</td><td class="tc">TC-06</td></tr>
-          <tr><td class="uc-name">UC-04 Import Canvas Data</td><td class="tc">TC-05</td><td class="tc">TC-06, TC-07</td></tr>
-          <tr><td class="uc-name">UC-05 View Dashboard</td><td class="tc">TC-08</td><td class="tc">TC-09</td></tr>
-          <tr><td class="uc-name">UC-06 Browse &amp; Manage Courses</td><td class="tc">TC-10</td><td class="tc">TC-11</td></tr>
-          <tr><td class="uc-name">UC-07 Process &amp; Index Material</td><td class="tc">TC-12</td><td class="tc">TC-14</td></tr>
-          <tr><td class="uc-name">UC-08 Upload Course Material</td><td class="tc">TC-12</td><td class="tc">TC-13</td></tr>
-          <tr class="is-focus"><td class="uc-name">UC-09 Ask AI Assistant</td><td class="tc">TC-15</td><td class="tc">TC-16, TC-17</td></tr>
+          <tr style="--i:0"><td class="uc-name">UC-01 Register Account</td><td class="tc">TC-01</td><td class="tc">TC-02</td></tr>
+          <tr style="--i:1"><td class="uc-name">UC-02 Log In</td><td class="tc">TC-03</td><td class="tc">TC-04</td></tr>
+          <tr style="--i:2"><td class="uc-name">UC-03 Connect Canvas</td><td class="tc">TC-05</td><td class="tc">TC-06</td></tr>
+          <tr style="--i:3"><td class="uc-name">UC-04 Import Canvas Data</td><td class="tc">TC-05</td><td class="tc">TC-06, TC-07</td></tr>
+          <tr style="--i:4"><td class="uc-name">UC-05 View Dashboard</td><td class="tc">TC-08</td><td class="tc">TC-09</td></tr>
+          <tr style="--i:5"><td class="uc-name">UC-06 Browse &amp; Manage Courses</td><td class="tc">TC-10</td><td class="tc">TC-11</td></tr>
+          <tr style="--i:6"><td class="uc-name">UC-07 Process &amp; Index Material</td><td class="tc">TC-12</td><td class="tc">TC-14</td></tr>
+          <tr style="--i:7"><td class="uc-name">UC-08 Upload Course Material</td><td class="tc">TC-12</td><td class="tc">TC-13</td></tr>
+          <tr class="is-focus" style="--i:8"><td class="uc-name">UC-09 Ask AI Assistant</td><td class="tc">TC-15</td><td class="tc">TC-16, TC-17</td></tr>
         </tbody>
       </table>
-      <table class="clean trace">
+      <table class="clean trace" style="--c:1">
         <thead>
           <tr><th scope="col">Use case</th><th scope="col">Success</th><th scope="col">Exception</th></tr>
         </thead>
         <tbody>
-          <tr><td class="uc-name">UC-10 Retrieve Content</td><td class="tc">TC-15</td><td class="tc">TC-16</td></tr>
-          <tr><td class="uc-name">UC-11 Generate Study Material</td><td class="tc">TC-18, TC-20, TC-22</td><td class="tc">TC-19, TC-23</td></tr>
-          <tr><td class="uc-name">UC-12 Generate Quiz</td><td class="tc">TC-18</td><td class="tc">TC-19</td></tr>
-          <tr><td class="uc-name">UC-13 Generate Flashcards</td><td class="tc">TC-20</td><td class="tc">TC-21</td></tr>
-          <tr><td class="uc-name">UC-14 Generate Summary</td><td class="tc">TC-22</td><td class="tc">TC-23</td></tr>
-          <tr><td class="uc-name">UC-15 Take Quiz</td><td class="tc">TC-18</td><td class="tc">TC-19</td></tr>
-          <tr><td class="uc-name">UC-16 Review Flashcards</td><td class="tc">TC-20</td><td class="tc">TC-21</td></tr>
-          <tr><td class="uc-name">UC-17 Manage Account</td><td class="tc">TC-24</td><td class="tc">TC-25</td></tr>
-          <tr><td class="uc-name">UC-18 Delete Account</td><td class="tc">TC-26</td><td class="tc">TC-27</td></tr>
+          <tr style="--i:0"><td class="uc-name">UC-10 Retrieve Content</td><td class="tc">TC-15</td><td class="tc">TC-16</td></tr>
+          <tr style="--i:1"><td class="uc-name">UC-11 Generate Study Material</td><td class="tc">TC-18, TC-20, TC-22</td><td class="tc">TC-19, TC-23</td></tr>
+          <tr style="--i:2"><td class="uc-name">UC-12 Generate Quiz</td><td class="tc">TC-18</td><td class="tc">TC-19</td></tr>
+          <tr style="--i:3"><td class="uc-name">UC-13 Generate Flashcards</td><td class="tc">TC-20</td><td class="tc">TC-21</td></tr>
+          <tr style="--i:4"><td class="uc-name">UC-14 Generate Summary</td><td class="tc">TC-22</td><td class="tc">TC-23</td></tr>
+          <tr style="--i:5"><td class="uc-name">UC-15 Take Quiz</td><td class="tc">TC-18</td><td class="tc">TC-19</td></tr>
+          <tr style="--i:6"><td class="uc-name">UC-16 Review Flashcards</td><td class="tc">TC-20</td><td class="tc">TC-21</td></tr>
+          <tr style="--i:7"><td class="uc-name">UC-17 Manage Account</td><td class="tc">TC-24</td><td class="tc">TC-25</td></tr>
+          <tr style="--i:8"><td class="uc-name">UC-18 Delete Account</td><td class="tc">TC-26</td><td class="tc">TC-27</td></tr>
         </tbody>
       </table>
     </div>
     <aside class="notes" hidden>Every use case links to at least one success test and one exception test. For example, UC-09, Ask AI, has TC-15 for a cited answer, and TC-16 and TC-17 for not found and provider failure.</aside>
   </section>
 
-  <!-- 18. Retrospective -->
+  <!-- 17. Retrospective -->
   <section class="slide" id="retro" data-title="Retrospective" data-section="Wrap-up" data-speaker="Fares" data-secs="15">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Retrospective</h2>
     </div>
     <div class="retro-wrap">
       <div class="retro-cols">
-        <div class="retro-col enter" style="--i:1">
+        <div class="retro-col" style="--c:0">
           <h3>Went well</h3>
           <ul class="plain-list">
-            <li>Clear task split</li>
-            <li>Quizzes, flashcards and summaries on time</li>
-            <li>Early testing caught bugs</li>
+            <li style="--i:0">Clear task split</li>
+            <li style="--i:1">Quizzes, flashcards and summaries on time</li>
+            <li style="--i:2">Early testing caught bugs</li>
           </ul>
         </div>
-        <div class="retro-col enter" style="--i:2">
+        <div class="retro-col" style="--c:1">
           <h3>To improve</h3>
           <ul class="plain-list">
-            <li>Diagrams and docs came late</li>
-            <li>Setup problems debugged alone</li>
-            <li>Merges before joint review</li>
+            <li style="--i:0">Diagrams and docs came late</li>
+            <li style="--i:1">Setup problems debugged alone</li>
+            <li style="--i:2">Merges before joint review</li>
           </ul>
         </div>
-        <div class="retro-col enter" style="--i:3">
+        <div class="retro-col" style="--c:2">
           <h3>Next time</h3>
           <ul class="plain-list">
-            <li>Early design and docs review</li>
-            <li>Shared blocker list</li>
-            <li>Peer review before every merge</li>
-            <li>Full demo rehearsal</li>
+            <li style="--i:0">Early design and docs review</li>
+            <li style="--i:1">Shared blocker list</li>
+            <li style="--i:2">Peer review before every merge</li>
+            <li style="--i:3">Full demo rehearsal</li>
           </ul>
         </div>
       </div>
@@ -1902,29 +1875,32 @@
     <aside class="notes" hidden>The clear split and early testing worked. Documentation came late and we merged before reviewing together, so next time review comes first.</aside>
   </section>
 
-  <!-- 19. Close -->
+  <!-- 18. Close -->
   <section class="slide" id="close" data-title="Close" data-section="Wrap-up" data-speaker="Fares" data-secs="10">
     <div class="close-wrap">
-      <h2 class="close-big enter" style="--i:0">Questions?</h2>
-      <a class="close-repo enter" style="--i:1" href="https://github.com/KareemYasser101/StudyCompanion" target="_blank" rel="noopener">github.com/KareemYasser101/StudyCompanion</a>
-      <p class="close-names enter" style="--i:2">Kareem Yasser · Fares Abdelwahid</p>
+      <h2 class="close-big">Questions?</h2>
+      <a class="close-repo enter" style="--i:2" href="https://github.com/KareemYasser101/StudyCompanion" target="_blank" rel="noopener">github.com/KareemYasser101/StudyCompanion</a>
+      <p class="close-names enter" style="--i:3">Kareem Yasser · Fares Abdelwahid</p>
     </div>
     <aside class="notes" hidden>That's StudyCompanion. Thank you, we're ready for your questions.</aside>
   </section>
 
   <!-- Footer -->
   <footer id="footer">
-    <div id="progress-track"><div id="progress-bar"></div></div>
+    <div id="progress-track" aria-hidden="true"></div>
     <div class="footer-left">
       <span class="footer-brand">StudyCompanion</span>
       <span class="footer-sep" aria-hidden="true">·</span>
       <span id="footer-section">Overview</span>
     </div>
     <div class="footer-right">
-      <span id="footer-count" aria-live="polite">1 / 19</span>
+      <span id="footer-count" aria-live="polite">1 / 18</span>
     </div>
   </footer>
 </main>
+
+<!-- Slide wipe -->
+<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <!-- Toast -->
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1960,7 +1936,13 @@
   const allSlides = Array.from(document.querySelectorAll(".slide"));
   const footerSection = document.getElementById("footer-section");
   const footerCount = document.getElementById("footer-count");
-  const progressBar = document.getElementById("progress-bar");
+  const progressTrack = document.getElementById("progress-track");
+  const progressSegs = allSlides.map(() => {
+    const seg = document.createElement("i");
+    progressTrack.appendChild(seg);
+    return seg;
+  });
+  const wipes = Array.from(document.querySelectorAll(".wipe i"));
   const toastEl = document.getElementById("toast");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1983,6 +1965,8 @@
 
   let orderMode = "a";
   let currentId = domOrder[0];
+  let shownId = null;
+  let wipeTimer = 0;
   let backupIdx = 0;
   let toastTimer = 0;
   let stepTimers = [];
@@ -2058,21 +2042,28 @@
     });
   }
 
+  const seqTiming = {
+    idea: { start: 1050, gap: 300, pulse: false },
+    problem: { start: 800, gap: 220, pulse: true, clear: 360 },
+    architecture: { start: 480, gap: 250, pulse: false },
+    sequences: { start: 480, gap: 250, pulse: false }
+  };
+
   function runSlideEffects(el) {
     clearSlideEffects();
     const steps = Array.from(el.querySelectorAll("[data-seq-step]"));
     if (steps.length) {
-      const isPulse = el.id === "problem";
+      const cfg = seqTiming[el.id] || { start: 280, gap: 360, pulse: false };
       if (reducedMotion) {
-        if (!isPulse) steps.forEach((s) => s.classList.add("is-lit"));
+        if (!cfg.pulse) steps.forEach((s) => s.classList.add("is-lit"));
       } else {
         steps.forEach((s, idx) => {
           const t = setTimeout(() => {
-            s.classList.add(isPulse ? "is-pulse" : "is-lit");
-            if (isPulse) {
-              stepTimers.push(setTimeout(() => s.classList.remove("is-pulse"), 420));
+            s.classList.add(cfg.pulse ? "is-pulse" : "is-lit");
+            if (cfg.pulse) {
+              stepTimers.push(setTimeout(() => s.classList.remove("is-pulse"), cfg.clear || 420));
             }
-          }, 280 + idx * 360);
+          }, cfg.start + idx * cfg.gap);
           stepTimers.push(t);
         });
       }
@@ -2086,8 +2077,8 @@
         node.textContent = target + suffix;
         return;
       }
-      const start = performance.now() + 180;
-      const duration = 700;
+      const start = performance.now() + 400;
+      const duration = 1300;
       node.textContent = "0" + suffix;
       function tick(now) {
         if (now < start) {
@@ -2095,7 +2086,7 @@
           return;
         }
         const p = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
+        const eased = 1 - Math.pow(1 - p, 4);
         node.textContent = Math.round(eased * target) + suffix;
         if (p < 1) countRafs.push(requestAnimationFrame(tick));
       }
@@ -2103,40 +2094,75 @@
     });
   }
 
-  function render(opts = {}) {
+  function updateFooter(id) {
     const order = getOrder();
-    const idx = Math.max(0, order.indexOf(currentId));
-    currentId = order[idx];
-
-    allSlides.forEach((el) => {
-      el.classList.remove("is-active", "is-prev", "is-next");
-      const pos = order.indexOf(el.id);
-      if (pos === idx) el.classList.add("is-active");
-      else if (pos < idx) el.classList.add("is-prev");
-      else el.classList.add("is-next");
-    });
-
-    const activeEl = slideMap.get(currentId);
-    footerSection.textContent = activeEl.dataset.section || "";
+    const idx = Math.max(0, order.indexOf(id));
+    const el = slideMap.get(id);
+    footerSection.textContent = el.dataset.section || "";
     footerCount.textContent = `${idx + 1} / ${order.length}`;
-    progressBar.style.transform = `scaleX(${(idx + 1) / order.length})`;
+    progressSegs.forEach((seg, n) => seg.classList.toggle("is-done", n <= idx));
+  }
 
-    if (!opts.skipHash) writeHash();
+  function showSlide(id, opts = {}) {
+    shownId = id;
+    const activeEl = slideMap.get(id);
+    allSlides.forEach((el) => el.classList.toggle("is-active", el === activeEl));
+    document.body.classList.toggle("is-title", id === "title");
+    updateFooter(id);
     if (!opts.skipEffects) runSlideEffects(activeEl);
+  }
+
+  function goToId(nextId, opts = {}) {
+    if (!slideMap.has(nextId)) return;
+    const first = shownId === null;
+    if (!first && nextId === currentId) return;
+
+    const order = getOrder();
+    const prevIdx = order.indexOf(currentId);
+    const nextIdx = order.indexOf(nextId);
+    const back = !first && nextIdx < prevIdx;
+
+    if (!first && talkStartMs === null && nextIdx > prevIdx) {
+      talkStartMs = Date.now();
+      ensurePresenterTimer();
+    }
+
+    currentId = nextId;
+    if (!opts.skipHash) writeHash();
     updatePresenter();
+
+    clearTimeout(wipeTimer);
+    wipeTimer = 0;
+    wipes.forEach((w) => w.getAnimations().forEach((a) => a.cancel()));
+
+    if (first || reducedMotion) {
+      showSlide(nextId);
+      return;
+    }
+
+    const a = back ? "right" : "left";
+    const b = back ? "left" : "right";
+    wipes.forEach((w, n) => {
+      w.animate(
+        [
+          { transform: "scaleX(0)", transformOrigin: a, easing: "cubic-bezier(.7,0,.3,1)" },
+          { transform: "scaleX(1)", transformOrigin: a, offset: 0.45 },
+          { transform: "scaleX(1)", transformOrigin: b, offset: 0.55, easing: "cubic-bezier(.7,0,.3,1)" },
+          { transform: "scaleX(0)", transformOrigin: b }
+        ],
+        { duration: 720, delay: n * 45, fill: "backwards" }
+      );
+    });
+    wipeTimer = setTimeout(() => {
+      wipeTimer = 0;
+      showSlide(nextId);
+    }, 430);
   }
 
   function goToIndex(targetIdx) {
     const order = getOrder();
     const nextIdx = Math.max(0, Math.min(order.length - 1, targetIdx));
-    const nextId = order[nextIdx];
-    if (nextId === currentId) return;
-    if (talkStartMs === null && nextIdx > order.indexOf(currentId)) {
-      talkStartMs = Date.now();
-      ensurePresenterTimer();
-    }
-    currentId = nextId;
-    render();
+    goToId(order[nextIdx]);
   }
 
   function stepSlide(delta) {
@@ -2146,7 +2172,9 @@
 
   function toggleOrder() {
     orderMode = orderMode === "a" ? "b" : "a";
-    render({ skipEffects: true });
+    writeHash();
+    updateFooter(shownId || currentId);
+    updatePresenter();
     showToast(orderMode === "a" ? "Option A: demo early" : "Option B: demo at the end");
   }
 
@@ -2511,16 +2539,87 @@
     }
   }
 
+  // Background canvas: four slow lanes of rounded lecture-line blocks
+  const bgCanvas = document.getElementById("bg-canvas");
+  const bgCtx = bgCanvas.getContext("2d");
+  const markColor = getComputedStyle(document.documentElement).getPropertyValue("--mark").trim() || "#fde68a";
+  const slateColor = "rgba(148, 163, 184, 0.24)";
+  const bgLanes = [0, 1, 2, 3].map((l) => {
+    const b = [];
+    let x = l * 0.14;
+    let seed = (l + 1) * 19;
+    let count = 0;
+    while (x < 2.5) {
+      seed = (seed * 16807) % 2147483647;
+      const w = 0.045 + (seed / 2147483647) * 0.15;
+      seed = (seed * 16807) % 2147483647;
+      const gap = 0.016 + (seed / 2147483647) * 0.04;
+      b.push([x, w, (count + l * 2) % 5 === 0]);
+      x += w + gap;
+      count++;
+    }
+    return { b, len: x, v: 0.018 + l * 0.005 };
+  });
+  let bgRaf = 0;
+
+  function drawBg(t) {
+    bgRaf = 0;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (bgCanvas.width !== W || bgCanvas.height !== H) {
+      bgCanvas.width = W;
+      bgCanvas.height = H;
+    }
+    bgCtx.clearRect(0, 0, W, H);
+    bgLanes.forEach((L, l) => {
+      const h = H * 0.031;
+      const y = H * 0.768 + l * H * 0.044;
+      const r = Math.min(8, h * 0.35);
+      for (const [x, w, isMark] of L.b) {
+        const p = ((x + (t / 1000) * L.v) % L.len) - 0.25;
+        bgCtx.fillStyle = isMark ? markColor : slateColor;
+        bgCtx.beginPath();
+        if (bgCtx.roundRect) bgCtx.roundRect(p * W, y, w * W, h, r);
+        else bgCtx.rect(p * W, y, w * W, h);
+        bgCtx.fill();
+      }
+    });
+    if (!reducedMotion && !document.hidden) {
+      bgRaf = requestAnimationFrame(drawBg);
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = 0; }
+    } else if (!reducedMotion && !bgRaf) {
+      bgRaf = requestAnimationFrame(drawBg);
+    }
+  });
+
   window.addEventListener("keydown", handleKey);
-  window.addEventListener("resize", scaleStage);
+  window.addEventListener("resize", () => {
+    scaleStage();
+    if (reducedMotion || document.hidden) drawBg(performance.now());
+  });
   window.addEventListener("hashchange", () => {
+    const prevOrder = orderMode;
+    const prevId = currentId;
     parseHash();
-    render({ skipHash: true });
+    if (currentId !== prevId) {
+      const targetId = currentId;
+      currentId = prevId;
+      goToId(targetId, { skipHash: true });
+    } else if (orderMode !== prevOrder) {
+      updateFooter(shownId || currentId);
+      updatePresenter();
+    }
   });
 
   scaleStage();
   parseHash();
-  render();
+  goToId(currentId);
+  drawBg(0);
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 # StudyCompanion: script, demo plan and checklist
 
-Final discussion, Wed 23 Dec 2026, slot 10:40–11:10. Talk 13:50 (limit 15:00), the rest is Q&A.
+Final discussion, Wed 23 Dec 2026, slot 10:40–11:10. Talk 13:25 (limit 15:00), the rest is Q&A.
 
 Open `docs/presentation/index.html` in Chrome or Edge. It works offline.
 
@@ -27,22 +27,21 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 | Team | Kareem | 0:25 | 0:10 | 0:10 |
 | Project idea | Fares | 0:35 | 0:35 | 0:35 |
 | Problem and solution | Fares | 0:55 | 1:10 | 1:10 |
-| **Live demo** | Both | **4:20** | **2:05** | **9:20** |
+| **Live demo** | Both | **4:20** | **2:05** | **8:55** |
 | Scope | Kareem | 0:40 | 6:25 | 2:05 |
-| Out of scope | Kareem | 0:25 | 7:05 | 2:45 |
-| Functional requirements | Kareem | 1:00 | 7:30 | 3:10 |
-| Non-functional requirements | Kareem | 0:50 | 8:30 | 4:10 |
-| Block diagram | Kareem | 0:20 | 9:20 | 5:00 |
-| Architecture | Kareem | 0:45 | 9:40 | 5:20 |
-| Use cases | Fares | 0:20 | 10:25 | 6:05 |
-| Sequence diagram | Fares | 0:45 | 10:45 | 6:25 |
-| Database (ERD) | Fares | 0:20 | 11:30 | 7:10 |
-| Class diagram | Fares | 0:20 | 11:50 | 7:30 |
-| Test results | Kareem | 0:45 | 12:10 | 7:50 |
-| Traceability | Kareem | 0:30 | 12:55 | 8:35 |
-| Retrospective | Fares | 0:15 | 13:25 | 9:05 |
-| Close | Fares | 0:10 | 13:40 | 13:40 |
-| **End** | | **13:50** | | |
+| Functional requirements | Kareem | 1:00 | 7:05 | 2:45 |
+| Non-functional requirements | Kareem | 0:50 | 8:05 | 3:45 |
+| Block diagram | Kareem | 0:20 | 8:55 | 4:35 |
+| Architecture | Kareem | 0:45 | 9:15 | 4:55 |
+| Use cases | Fares | 0:20 | 10:00 | 5:40 |
+| Sequence diagram | Fares | 0:45 | 10:20 | 6:00 |
+| Database (ERD) | Fares | 0:20 | 11:05 | 6:45 |
+| Class diagram | Fares | 0:20 | 11:25 | 7:05 |
+| Test results | Kareem | 0:45 | 11:45 | 7:25 |
+| Traceability | Kareem | 0:30 | 12:30 | 8:10 |
+| Retrospective | Fares | 0:15 | 13:00 | 8:40 |
+| Close | Fares | 0:10 | 13:15 | 13:15 |
+| **End** | | **13:25** | | |
 
 **Use Option A.** The TA sees the app working before the requirements and diagrams, and a demo problem can't eat the ending. Use Option B only if the TA asks for documentation first.
 
@@ -58,13 +57,11 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 
 **Project idea (0:35, Fares).** StudyCompanion is a web app for EUI students. You bring in your own lecture files, by upload or from Canvas, and it helps you study from them: ask questions, take quizzes, review flashcards and read summaries. The AI works from your lectures, and it shows you where each answer came from.
 
-**Problem and solution (0:55, Fares).** Before an exam, lectures are spread over Canvas and downloads. A general chatbot can answer, but it doesn't know what your professor taught and you can't check its source. Rereading slides also doesn't tell you what you're weak at. So answers here carry a source like S1 that opens the exact slide. If your files don't cover the question, the app says so. Quizzes mark any topic under 60 percent as weak, SM-2 decides when each flashcard comes back, and Canvas brings in courses, files and deadlines.
+**Problem and solution (0:55, Fares).** Before an exam, lectures are spread over Canvas and downloads. A general chatbot can answer, but it doesn't know what your professor taught and you can't check its source. Rereading slides also doesn't tell you what you're weak at. So answers here carry a source like S1 that opens the exact slide. If your files don't cover the question, the app says so. Quizzes mark any topic under 60 percent as weak, a spaced-repetition algorithm decides when each flashcard comes back, and Canvas brings in courses, files and deadlines.
 
 *Option A: "Let's show you." Go to the demo.*
 
 **Scope (0:40, Kareem).** We built it in eight phases, P0 to P7. Foundation and login came first, then courses and uploads, because everything else needs indexed files. Then the assistant, quizzes, flashcards and summaries, Canvas, the dashboard, and finally hardening. All eight are in the final version.
-
-**Out of scope (0:25, Kareem).** We also set limits. The only user is the student. Canvas is read-only. We take PDF and PowerPoint with real text, so no scanned pages. It runs locally, in English, and chats aren't stored.
 
 **Functional requirements (1:00, Kareem).** There are 26 functional requirements in seven groups. Accounts accept EUI emails only. Canvas connects with a personal token and imports courses, files and deadlines. Materials covers upload, processing and the dashboard. The assistant answers from indexed files with citations. Quizzes have 5 to 20 questions, and the correct answers stay on the server until you submit. Flashcards use four ratings to set the next review. Summaries are saved, so reopening one costs nothing. Every student gets 50 AI requests a day.
 
@@ -82,7 +79,7 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 
 **Class diagram (0:20, Fares).** The same entities as classes, with the service layer below. Services depend on integrations, so changing the AI provider doesn't touch the rest.
 
-**Test results (0:45, Kareem).** 73 automated tests, all passing, in about 20 seconds. They run against a real PostgreSQL test database, with fake AI providers so results are repeatable. Coverage is 88 percent. Testing found real problems: a seed script crash, coverage being under-counted, a frontend build error and a missing summary failure test. All four are fixed. The suite doesn't drive the browser; we checked the screens by hand.
+**Test results (0:45, Kareem).** 73 automated tests, all passing, in about 20 seconds. They run against a real PostgreSQL test database, with fake AI providers so results are repeatable. The tests ran 2,807 of the 3,203 executable lines in our backend, which is 88 percent. 100 percent would mean every backend line ran. The web frontend isn't counted. Testing found real problems: a seed script crash, coverage being under-counted, a frontend build error and a missing summary failure test. All four are fixed. The suite doesn't drive the browser; we checked the screens by hand.
 
 **Traceability (0:30, Kareem).** Every use case links to at least one success test and one exception test. For example, UC-09, Ask AI, has TC-15 for a cited answer, and TC-16 and TC-17 for not found and provider failure.
 
@@ -185,7 +182,7 @@ The status is saved in the database. On startup, stuck files are processed again
 Each card has an interval, a repetition count and an ease factor. Again resets it, and Hard, Good and Easy push the next review further away by different amounts. Hard cards come back sooner.
 
 **8. How did you test, and what isn't tested?**
-73 pytest tests, unit and API level, on a real PostgreSQL test database with fake AI providers. 88 percent coverage. Not automated: the browser UI, load and performance targets, and AI answer quality on a large question set. Next would be Playwright tests and a scored question set.
+73 pytest tests, unit and API level, on a real PostgreSQL test database with fake AI providers. They run 88 percent of the backend's executable lines (2,807 of 3,203, measured with coverage.py). That shows which code ran, not that it has no bugs. Not automated: the browser UI, load and performance targets, and AI answer quality on a large question set. Next would be Playwright tests and a scored question set.
 
 **9. Is this ready for real users?**
 It meets the project scope and runs locally. Before deploying we'd add HTTPS with secure cookies, a job queue, monitoring, load tests, and Canvas OAuth in place of personal tokens.
