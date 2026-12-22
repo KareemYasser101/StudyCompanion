@@ -1,6 +1,6 @@
 # StudyCompanion: script, demo plan and checklist
 
-Final discussion, Wed 23 Dec 2026, slot 10:40–11:10. Talk 13:25 (limit 15:00), the rest is Q&A.
+Final discussion, Wed 23 Dec 2026, slot 10:40–11:10. Talk 12:40 (limit 15:00), the rest is Q&A.
 
 Open `docs/presentation/index.html` in Chrome or Edge. It works offline.
 
@@ -27,21 +27,20 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 | Team | Kareem | 0:25 | 0:10 | 0:10 |
 | Project idea | Fares | 0:35 | 0:35 | 0:35 |
 | Problem and solution | Fares | 0:55 | 1:10 | 1:10 |
-| **Live demo** | Both | **4:20** | **2:05** | **8:55** |
+| **Live demo** | Both | **4:20** | **2:05** | **8:10** |
 | Scope | Kareem | 0:40 | 6:25 | 2:05 |
 | Functional requirements | Kareem | 1:00 | 7:05 | 2:45 |
 | Non-functional requirements | Kareem | 0:50 | 8:05 | 3:45 |
 | Block diagram | Kareem | 0:20 | 8:55 | 4:35 |
-| Architecture | Kareem | 0:45 | 9:15 | 4:55 |
-| Use cases | Fares | 0:20 | 10:00 | 5:40 |
-| Sequence diagram | Fares | 0:45 | 10:20 | 6:00 |
-| Database (ERD) | Fares | 0:20 | 11:05 | 6:45 |
-| Class diagram | Fares | 0:20 | 11:25 | 7:05 |
-| Test results | Kareem | 0:45 | 11:45 | 7:25 |
-| Traceability | Kareem | 0:30 | 12:30 | 8:10 |
-| Retrospective | Fares | 0:15 | 13:00 | 8:40 |
-| Close | Fares | 0:10 | 13:15 | 13:15 |
-| **End** | | **13:25** | | |
+| Use cases | Fares | 0:20 | 9:15 | 4:55 |
+| Sequence diagram | Fares | 0:45 | 9:35 | 5:15 |
+| Database (ERD) | Fares | 0:20 | 10:20 | 6:00 |
+| Class diagram | Fares | 0:20 | 10:40 | 6:20 |
+| Test results | Kareem | 0:45 | 11:00 | 6:40 |
+| Traceability | Kareem | 0:30 | 11:45 | 7:25 |
+| Retrospective | Fares | 0:15 | 12:15 | 7:55 |
+| Close | Fares | 0:10 | 12:30 | 12:30 |
+| **End** | | **12:40** | | |
 
 **Use Option A.** The TA sees the app working before the requirements and diagrams, and a demo problem can't eat the ending. Use Option B only if the TA asks for documentation first.
 
@@ -68,8 +67,6 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 **Non-functional requirements (0:50, Kareem).** There are 21, and I'll pick what the code enforces. Security: bcrypt passwords, encrypted Canvas tokens, HTTP-only cookies. Isolation: asking for another student's file returns 404. Reliability: if the server restarts during processing, stuck files are picked up again. Maintainability: clear layers and 88 percent test coverage. Our response-time numbers are targets; we haven't load-tested them.
 
 **Block diagram (0:20, Kareem).** The browser talks to Next.js, Next.js talks to FastAPI. FastAPI uses PostgreSQL and object storage, and calls two kinds of outside service: Canvas and the AI providers.
-
-**Architecture (0:45, Kareem).** Inside the backend, routers handle HTTP, services hold the rules, and repositories and integrations reach the database and outside APIs. Follow one question: we check the session and quota, search the student's own chunks with pgvector, build a prompt from the matches only, call the model, then return the answer with its sources.
 
 **Use cases (0:20, Fares).** 18 use cases, with the student as the main actor and Canvas and the AI provider as supporting actors. Processing a file and retrieving content are shared, so other use cases include them.
 

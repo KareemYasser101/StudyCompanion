@@ -1619,37 +1619,7 @@
     <aside class="notes" hidden>The browser talks to Next.js, Next.js talks to FastAPI. FastAPI uses PostgreSQL and object storage, and calls two kinds of outside service: Canvas and the AI providers.</aside>
   </section>
 
-  <!-- 10. Architecture -->
-  <section class="slide" id="architecture" data-title="Architecture" data-section="Design" data-speaker="Kareem" data-secs="45">
-    <div class="slide-head enter" style="--i:0">
-      <h2 class="slide-title">Architecture</h2>
-    </div>
-    <div class="diagram-split">
-      <div class="diagram-solo">
-        <div class="diagram-frame">
-          <img class="zoomable" src="assets/fig-6-1-architecture.png" alt="Layered architecture diagram showing routers, services, repositories, integrations, PostgreSQL, RustFS, Canvas LMS, and AI providers">
-        </div>
-        <div class="diagram-caption">
-          <span>Figure 6.1, Deliverable 5</span>
-          <span>Click or press Z to zoom</span>
-        </div>
-      </div>
-      <div class="diagram-side">
-        <h3 class="diagram-side-heading">One question, six steps</h3>
-        <ol class="step-list">
-          <li data-seq-step style="--i:0"><span class="step-num">1</span><span>Check session and quota</span></li>
-          <li data-seq-step style="--i:1"><span class="step-num">2</span><span>Search the student's chunks</span></li>
-          <li data-seq-step style="--i:2"><span class="step-num">3</span><span>Build a prompt from the matches</span></li>
-          <li data-seq-step style="--i:3"><span class="step-num">4</span><span>Call the model</span></li>
-          <li data-seq-step style="--i:4"><span class="step-num">5</span><span>Return answer and sources, count quota</span></li>
-          <li data-seq-step style="--i:5"><span class="step-num">6</span><span>Open the cited page or slide</span></li>
-        </ol>
-      </div>
-    </div>
-    <aside class="notes" hidden>Inside the backend, routers handle HTTP, services hold the rules, and repositories and integrations reach the database and outside APIs. Follow one question: we check the session and quota, search the student's own chunks with pgvector, build a prompt from the matches only, call the model, then return the answer with its sources.</aside>
-  </section>
-
-  <!-- 11. Use cases -->
+  <!-- 10. Use cases -->
   <section class="slide" id="usecases" data-title="Use cases" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Use cases</h2>
@@ -1676,7 +1646,7 @@
     <aside class="notes" hidden>18 use cases, with the student as the main actor and Canvas and the AI provider as supporting actors. Processing a file and retrieving content are shared, so other use cases include them.</aside>
   </section>
 
-  <!-- 12. Sequence diagram -->
+  <!-- 11. Sequence diagram -->
   <section class="slide" id="sequences" data-title="Sequence diagram" data-section="Design" data-speaker="Fares" data-secs="45">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Sequence diagram</h2>
@@ -1703,7 +1673,7 @@
     <aside class="notes" hidden>This one diagram covers the whole system in three stages. First, the student signs in and adds files from Canvas or by upload, and a background job splits and indexes them. Second, the student asks a question. Look at the alternative here: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. Third, quizzes, flashcards and summaries are generated from the same indexed chunks, validated, then saved.</aside>
   </section>
 
-  <!-- 13. ERD -->
+  <!-- 12. ERD -->
   <section class="slide" id="erd" data-title="Database (ERD)" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Database: 13 tables</h2>
@@ -1728,7 +1698,7 @@
     <aside class="notes" hidden>13 tables. Text chunks sit next to their vectors in PostgreSQL, so we don't need a separate vector database. Deleting a user cascades to everything they own.</aside>
   </section>
 
-  <!-- 14. Class diagram -->
+  <!-- 13. Class diagram -->
   <section class="slide" id="classes" data-title="Class diagram" data-section="Design" data-speaker="Fares" data-secs="20">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Class diagram</h2>
@@ -1753,7 +1723,7 @@
     <aside class="notes" hidden>The same entities as classes, with the service layer below. Services depend on integrations, so changing the AI provider doesn't touch the rest.</aside>
   </section>
 
-  <!-- 15. Test results -->
+  <!-- 14. Test results -->
   <section class="slide" id="tests" data-title="Test results" data-section="Verification" data-speaker="Kareem" data-secs="45">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Test results</h2>
@@ -1796,7 +1766,7 @@
     <aside class="notes" hidden>73 automated tests, all passing, in about 20 seconds. They run against a real PostgreSQL test database, with fake AI providers so results are repeatable. The tests ran 2,807 of the 3,203 executable lines in our backend, which is 88 percent. 100 percent would mean every backend line ran. The web frontend isn't counted. Testing found real problems: a seed script crash, coverage being under-counted, a frontend build error and a missing summary failure test. All four are fixed. The suite doesn't drive the browser; we checked the screens by hand.</aside>
   </section>
 
-  <!-- 16. Traceability -->
+  <!-- 15. Traceability -->
   <section class="slide" id="trace" data-title="Traceability" data-section="Verification" data-speaker="Kareem" data-secs="30">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Every use case has a success and an exception test</h2>
@@ -1838,7 +1808,7 @@
     <aside class="notes" hidden>Every use case links to at least one success test and one exception test. For example, UC-09, Ask AI, has TC-15 for a cited answer, and TC-16 and TC-17 for not found and provider failure.</aside>
   </section>
 
-  <!-- 17. Retrospective -->
+  <!-- 16. Retrospective -->
   <section class="slide" id="retro" data-title="Retrospective" data-section="Wrap-up" data-speaker="Fares" data-secs="15">
     <div class="slide-head enter" style="--i:0">
       <h2 class="slide-title">Retrospective</h2>
@@ -1875,7 +1845,7 @@
     <aside class="notes" hidden>The clear split and early testing worked. Documentation came late and we merged before reviewing together, so next time review comes first.</aside>
   </section>
 
-  <!-- 18. Close -->
+  <!-- 17. Close -->
   <section class="slide" id="close" data-title="Close" data-section="Wrap-up" data-speaker="Fares" data-secs="10">
     <div class="close-wrap">
       <h2 class="close-big">Questions?</h2>
@@ -1894,7 +1864,7 @@
       <span id="footer-section">Overview</span>
     </div>
     <div class="footer-right">
-      <span id="footer-count" aria-live="polite">1 / 18</span>
+      <span id="footer-count" aria-live="polite">1 / 17</span>
     </div>
   </footer>
 </main>
@@ -2045,7 +2015,6 @@
   const seqTiming = {
     idea: { start: 1050, gap: 300, pulse: false },
     problem: { start: 800, gap: 220, pulse: true, clear: 360 },
-    architecture: { start: 480, gap: 250, pulse: false },
     sequences: { start: 480, gap: 250, pulse: false }
   };
 
