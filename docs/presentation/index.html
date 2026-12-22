@@ -878,45 +878,6 @@
     flex-shrink: 0;
   }
 
-  /* Slide 13: Sequence tabs */
-  .tabs {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 22px;
-    flex-shrink: 0;
-    align-items: center;
-  }
-
-  .tab-btn {
-    appearance: none;
-    font-family: inherit;
-    font-size: 24px;
-    font-weight: 500;
-    padding: 10px 22px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    cursor: pointer;
-    transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
-  }
-
-  .tab-btn:hover { color: var(--ink); border-color: var(--muted); }
-
-  .tab-btn[aria-selected="true"] {
-    background: var(--blue);
-    border-color: var(--blue);
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .seq-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
   /* Slide 16: Tests */
   .test-metrics {
     display: flex;
@@ -1742,30 +1703,31 @@
     <aside class="notes" hidden>18 use cases, with the student as the main actor and Canvas and the AI provider as supporting actors. Processing a file and retrieving content are shared, so other use cases include them.</aside>
   </section>
 
-  <!-- 13. Sequence diagrams -->
-  <section class="slide" id="sequences" data-title="Sequence diagrams" data-section="Design" data-speaker="Fares" data-secs="45">
+  <!-- 13. Sequence diagram -->
+  <section class="slide" id="sequences" data-title="Sequence diagram" data-section="Design" data-speaker="Fares" data-secs="45">
     <div class="slide-head enter" style="--i:0">
-      <div class="slide-head-row">
-        <h2 class="slide-title">Sequence diagrams</h2>
-        <span class="muted">Keys 1–4</span>
+      <h2 class="slide-title">Sequence diagram</h2>
+    </div>
+    <div class="diagram-split diagram-split-wide enter" style="--i:1">
+      <div class="diagram-solo">
+        <div class="diagram-frame">
+          <img class="zoomable" src="assets/fig-5-2-sequence.png" alt="General sequence diagram in three stages: sign-in and indexing, cited AI answers, and study tools">
+        </div>
+        <div class="diagram-caption">
+          <span>Figure 5.2, Deliverable 5</span>
+          <span>Click or press Z to zoom</span>
+        </div>
+      </div>
+      <div class="diagram-side">
+        <h3 class="diagram-side-heading">Three stages</h3>
+        <ol class="step-list">
+          <li data-seq-step><span class="step-num">1</span><span>Sign in, add files, index them</span></li>
+          <li data-seq-step><span class="step-num">2</span><span>Ask a question, get a cited answer or "not found"</span></li>
+          <li data-seq-step><span class="step-num">3</span><span>Generate quizzes, flashcards and summaries</span></li>
+        </ol>
       </div>
     </div>
-    <div class="tabs enter" style="--i:1" role="tablist" aria-label="Sequence diagrams">
-      <button type="button" class="tab-btn" role="tab" id="tab-ask" aria-selected="true" aria-controls="seq-panel" data-seq-idx="0">Ask AI</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="seq-panel" data-seq-idx="1">Quiz</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-connect" aria-selected="false" aria-controls="seq-panel" data-seq-idx="2">Connect Canvas</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-import" aria-selected="false" aria-controls="seq-panel" data-seq-idx="3">Import Canvas</button>
-    </div>
-    <div class="seq-panel enter" style="--i:2" id="seq-panel" role="tabpanel" aria-labelledby="tab-ask">
-      <div class="diagram-frame" style="flex:1">
-        <img id="seq-img" class="zoomable" src="assets/fig-5-4-sd-ask-ai.png" alt="Sequence diagram for Ask AI Assistant (UC-09, UC-10)">
-      </div>
-      <div class="diagram-caption">
-        <span id="seq-caption">Figure 5.4 · UC-09, UC-10</span>
-        <span>Click or press Z to zoom</span>
-      </div>
-    </div>
-    <aside class="notes" hidden>Three flows are documented, and Ask AI is the most important. Look at the inner alternative: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. The other tabs show Canvas connect and import, and the quiz flow, where grading happens on the server.</aside>
+    <aside class="notes" hidden>This one diagram covers the whole system in three stages. First, the student signs in and adds files from Canvas or by upload, and a background job splits and indexes them. Second, the student asks a question. Look at the alternative here: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. Third, quizzes, flashcards and summaries are generated from the same indexed chunks, validated, then saved.</aside>
   </section>
 
   <!-- 14. ERD -->
@@ -2002,13 +1964,6 @@
   const toastEl = document.getElementById("toast");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const SEQ_TABS = [
-    { src: "assets/fig-5-4-sd-ask-ai.png", caption: "Figure 5.4 · UC-09, UC-10", alt: "Sequence diagram for Ask AI Assistant (UC-09, UC-10)" },
-    { src: "assets/fig-5-5-sd-quiz.png", caption: "Figure 5.5 · UC-12, UC-15", alt: "Sequence diagram for Generate and Take Quiz (UC-12, UC-15)" },
-    { src: "assets/fig-5-2-sd-canvas-connect.png", caption: "Figure 5.2 · UC-03", alt: "Sequence diagram for Connect Canvas (UC-03)" },
-    { src: "assets/fig-5-3-sd-canvas-import.png", caption: "Figure 5.3 · UC-04, UC-07", alt: "Sequence diagram for Import Canvas Data (UC-04, UC-07)" }
-  ];
-
   const BACKUPS = [
     { src: "assets/dashboard.png", caption: "Dashboard" },
     { src: "assets/upload-ready.png", caption: "Upload a lecture" },
@@ -2199,32 +2154,6 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   }
-
-  // Sequence tabs
-  const seqImg = document.getElementById("seq-img");
-  const seqCaption = document.getElementById("seq-caption");
-  const seqPanel = document.getElementById("seq-panel");
-  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
-
-  function setSeqTab(index) {
-    const item = SEQ_TABS[index];
-    if (!item) return;
-    seqImg.src = item.src;
-    seqImg.alt = item.alt;
-    seqCaption.textContent = item.caption;
-    tabBtns.forEach((btn, i) => {
-      const selected = i === index;
-      btn.setAttribute("aria-selected", String(selected));
-      if (selected) seqPanel.setAttribute("aria-labelledby", btn.id);
-    });
-  }
-
-  // Keep other sequence diagrams warm for instant tab switching.
-  SEQ_TABS.slice(1).forEach((t) => { const im = new Image(); im.src = t.src; });
-
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => setSeqTab(Number(btn.dataset.seqIdx)));
-  });
 
   // Zoom overlay
   const zoomOverlay = document.getElementById("zoom-overlay");
@@ -2546,12 +2475,6 @@
       } else if (["PageDown", "PageUp", "Home", "End"].includes(key)) {
         e.preventDefault();
       }
-      return;
-    }
-
-    if (currentId === "sequences" && ["1", "2", "3", "4"].includes(key)) {
-      e.preventDefault();
-      setSeqTab(Number(key) - 1);
       return;
     }
 

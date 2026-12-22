@@ -35,7 +35,7 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 | Block diagram | Kareem | 0:20 | 9:20 | 5:00 |
 | Architecture | Kareem | 0:45 | 9:40 | 5:20 |
 | Use cases | Fares | 0:20 | 10:25 | 6:05 |
-| Sequence diagrams | Fares | 0:45 | 10:45 | 6:25 |
+| Sequence diagram | Fares | 0:45 | 10:45 | 6:25 |
 | Database (ERD) | Fares | 0:20 | 11:30 | 7:10 |
 | Class diagram | Fares | 0:20 | 11:50 | 7:30 |
 | Test results | Kareem | 0:45 | 12:10 | 7:50 |
@@ -46,7 +46,7 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 
 **Use Option A.** The TA sees the app working before the requirements and diagrams, and a demo problem can't eat the ending. Use Option B only if the TA asks for documentation first.
 
-**If you are late:** skip the Block diagram and Retrospective, and show only the Ask AI sequence diagram. That saves about 1:05.
+**If you are late:** skip the Block diagram and Retrospective, and cover only stage 2 of the sequence diagram. That saves about 1:05.
 
 ---
 
@@ -76,7 +76,7 @@ Speakers follow the feature split in `IMPLEMENTATION_PLAN.md`. To change them, e
 
 **Use cases (0:20, Fares).** 18 use cases, with the student as the main actor and Canvas and the AI provider as supporting actors. Processing a file and retrieving content are shared, so other use cases include them.
 
-**Sequence diagrams (0:45, Fares).** Three flows are documented, and Ask AI is the most important. Look at the inner alternative: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. The other tabs show Canvas connect and import, and the quiz flow, where grading happens on the server.
+**Sequence diagram (0:45, Fares).** This one diagram covers the whole system in three stages. First, the student signs in and adds files from Canvas or by upload, and a background job splits and indexes them. Second, the student asks a question. Look at the alternative here: if no chunk is close enough, we answer "not found" without calling the model and without using quota. Otherwise only the matching chunks go into the prompt. Third, quizzes, flashcards and summaries are generated from the same indexed chunks, validated, then saved.
 
 **Database (0:20, Fares).** 13 tables. Text chunks sit next to their vectors in PostgreSQL, so we don't need a separate vector database. Deleting a user cascades to everything they own.
 
@@ -152,7 +152,7 @@ env -u NODE_ENV pnpm dev        # plain "pnpm dev" if NODE_ENV isn't set in your
 | The deck | Diagrams, press `Z` |
 | http://localhost:3000 | The app, logged in |
 | http://localhost:8000/docs | The API |
-| `docs/EUI_Study_Companion_Deliverable5_Final.docx` | Ch. 4 requirements, Ch. 5 use cases and sequences, Ch. 6 architecture, Ch. 7 testing |
+| `docs/EUI_Study_Companion_Deliverable5_Final.docx` | Ch. 4 requirements, Ch. 5 use cases and sequence diagram, Ch. 6 architecture, Ch. 7 testing |
 | `docs/testing/pytest_report.txt` | Test evidence |
 | https://github.com/KareemYasser101/StudyCompanion | Code and history |
 | Editor: `apps/api/src/api/services/chat_service.py` | Grounded prompt and citations |
